@@ -1,0 +1,65 @@
+
+-- Activer les clés étrangères
+PRAGMA foreign_keys = ON;
+
+-- 1. TABLE ROLE
+CREATE TABLE role (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE
+);
+
+-- 2. TABLE UTILISATEUR
+CREATE TABLE utilisateur (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    pwd_hash TEXT NOT NULL,
+    id_role INTEGER NOT NULL,
+
+    FOREIGN KEY (id_role) REFERENCES role(id)
+);
+
+-- 3. TABLE AUTEUR
+CREATE TABLE auteur (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    prenom TEXT
+);
+
+-- 4. TABLE GENRE
+CREATE TABLE genre (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE editeur (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE
+);
+
+-CREATE TABLE livre (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titre TEXT NOT NULL,
+    id_auteur INTEGER NOT NULL,
+    annee_pub INTEGER,
+    id_genre INTEGER NOT NULL,
+    id_editeur INTEGER,
+    resume TEXT,
+
+    FOREIGN KEY (id_auteur) REFERENCES auteur(id),
+    FOREIGN KEY (id_genre) REFERENCES genre(id),
+    FOREIGN KEY (id_editeur) REFERENCES editeur(id)
+);
+
+-- 6. TABLE EMPRUNT
+CREATE TABLE emprunt (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_livre INTEGER NOT NULL,
+    id_utilisateur INTEGER NOT NULL,
+    date_emp TEXT NOT NULL,
+    date_retour_prevue TEXT NOT NULL,
+    date_retour_effective TEXT,
+
+    FOREIGN KEY (id_livre) REFERENCES livre(id),
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+);
