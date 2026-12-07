@@ -1,6 +1,14 @@
-
 -- Activer les clés étrangères
 PRAGMA foreign_keys = ON;
+
+-- Supprimer les tables existantes (des tables enfants vers les tables parents)
+DROP TABLE IF EXISTS emprunt;
+DROP TABLE IF EXISTS livre;
+DROP TABLE IF EXISTS utilisateur;
+DROP TABLE IF EXISTS editeur;
+DROP TABLE IF EXISTS genre;
+DROP TABLE IF EXISTS auteur;
+DROP TABLE IF EXISTS role;
 
 -- 1. TABLE ROLE
 CREATE TABLE role (
@@ -32,12 +40,14 @@ CREATE TABLE genre (
     nom TEXT NOT NULL UNIQUE
 );
 
+-- 5. TABLE EDITEUR
 CREATE TABLE editeur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL UNIQUE
 );
 
--CREATE TABLE livre (
+-- 6. TABLE LIVRE
+CREATE TABLE livre (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     titre TEXT NOT NULL,
     id_auteur INTEGER NOT NULL,
@@ -51,7 +61,7 @@ CREATE TABLE editeur (
     FOREIGN KEY (id_editeur) REFERENCES editeur(id)
 );
 
--- 6. TABLE EMPRUNT
+-- 7. TABLE EMPRUNT
 CREATE TABLE emprunt (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_livre INTEGER NOT NULL,
