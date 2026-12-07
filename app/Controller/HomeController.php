@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use Flight;
 use flight\Engine;
 
 /**
@@ -27,14 +28,5 @@ class HomeController
     {
         $this->app = $app;
         $this->config = $config;
-    }
-
-    public function index(): void
-    {
-        $this->app->render('welcome', [
-            'message' => 'You are gonna do great things!',
-            'env' => $this->config->env(),
-            'debug' => $this->config->isDebug(),
-        ]);
     }
 }
