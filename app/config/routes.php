@@ -42,7 +42,7 @@ $filtreGestionCatalogue = new RoleFilter($app, ['Bibliothecaire', 'Administrateu
 $filtreAdministrateur = new RoleFilter($app, ['Administrateur']);
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
-$router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBibliothecaire, $filtreAdministrateur) {
+$router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBibliothecaire, $filtreAdministrateur, $filtreGestionCatalogue) {
 
     // Pages visiteur publiques.
     $router->get('/', [AccueilController::class, 'index']);
