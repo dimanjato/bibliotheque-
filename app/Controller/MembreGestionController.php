@@ -40,8 +40,9 @@ class MembreGestionController extends BaseController
         ]);
     }
 
-    public function show($idUtilisateur): void
+    public function show(string $idUtilisateur): void
     {
+        $idUtilisateur = (int) $idUtilisateur;
         $utilisateur = $this->getMembre($idUtilisateur);
 
         if ($utilisateur === null) {
@@ -85,8 +86,9 @@ class MembreGestionController extends BaseController
         ]);
     }
 
-    public function validateAccount($idUtilisateur): void
+    public function validateAccount(string $idUtilisateur): void
     {
+        $idUtilisateur = (int) $idUtilisateur;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/membres');
@@ -103,8 +105,9 @@ class MembreGestionController extends BaseController
         $this->redirect('/bibliothecaire/membres/' . $idUtilisateur);
     }
 
-    public function block($idUtilisateur): void
+    public function block(string $idUtilisateur): void
     {
+        $idUtilisateur = (int) $idUtilisateur;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/membres');
@@ -129,8 +132,9 @@ class MembreGestionController extends BaseController
         $this->redirect('/bibliothecaire/membres/' . $idUtilisateur);
     }
 
-    public function unblock($idUtilisateur): void
+    public function unblock(string $idUtilisateur): void
     {
+        $idUtilisateur = (int) $idUtilisateur;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/membres');

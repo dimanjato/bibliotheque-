@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
+| Membre 1 (user git) | RATSIMA tsilavo |
+| ETU 1 (numéro étudiant du membre 1) | 3905 |
 | Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| ETU 2 (numéro étudiant du membre 2) | 3896 |
+| Contexte choisi (gargote, papeterie, autre) | bibliotheque |
+| Nom du projet | bibliotheque |
+| Adresse du dépôt Git | https://github.com/dimanjato/bibliotheque-.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,8 +22,8 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
 - [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [ ] Le `README` permet de lancer le projet

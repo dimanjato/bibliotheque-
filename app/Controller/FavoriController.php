@@ -64,8 +64,9 @@ class FavoriController extends BaseController
         $this->redirect('/catalogue/' . $idLivre);
     }
 
-    public function remove($idLivre): void
+    public function remove(string $idLivre): void
     {
+        $idLivre = (int) $idLivre;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/utilisateur/favoris');
