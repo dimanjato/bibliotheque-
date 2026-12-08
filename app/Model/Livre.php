@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use InvalidArgumentException;
 use PDO;
 use Throwable;
 
@@ -86,6 +87,7 @@ class Livre
         $couverture,
         $rayon
     ): int {
+        $this->validerAnneePublication($anneePublication);
         $idRayon = $this->getRayonModel()->getOrCreateId($rayon);
         $this->execute(
             'INSERT INTO livre
@@ -108,6 +110,7 @@ class Livre
         $couverture,
         $rayon
     ): bool {
+        $this->validerAnneePublication($anneePublication);
         $idRayon = $this->getRayonModel()->getOrCreateId($rayon);
 
         return $this->execute(
@@ -117,6 +120,17 @@ class Livre
              WHERE id = ?',
             [$titre, $idAuteur, $anneePublication, $idGenre, $idEditeur, $resume, $couverture, $rayon, $idRayon, $idLivre]
         );
+    }
+
+    private function validerAnneePublication($anneePublication): void
+    {
+        if ($anneePublication === null || $anneePublication === '') {
+            return;
+        }
+
+        if (is_numeric($anneePublication) && (int) $anneePublication > (int) date('Y')) {
+            throw new InvalidArgumentException('L’annee de publication ne peut pas etre dans le futur.');
+        }
     }
 
     public function deleteLivre($idLivre): bool

@@ -6,11 +6,13 @@ use App\Controller\AdminCompteController;
 use App\Controller\AdminController;
 use App\Controller\AdminReglesController;
 use App\Controller\AvisController;
+use App\Controller\AuteurController;
 use App\Controller\BibliothecaireController;
 use App\Controller\CatalogueController;
 use App\Controller\CategorieController;
 use App\Controller\ConnexionController;
 use App\Controller\CouvertureController;
+use App\Controller\EditeurController;
 use App\Controller\EmpruntGestionController;
 use App\Controller\EmpruntUtilisateurController;
 use App\Controller\ExemplaireController;
@@ -86,6 +88,10 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
     // Espace bibliothecaire: livres, exemplaires, emprunts et membres.
     $router->group('/bibliothecaire', function (Router $router) {
         $router->get('', [BibliothecaireController::class, 'index']);
+        $router->get('/auteurs/nouveau', [AuteurController::class, 'createForm']);
+        $router->post('/auteurs', [AuteurController::class, 'create']);
+        $router->get('/editeurs/nouveau', [EditeurController::class, 'createForm']);
+        $router->post('/editeurs', [EditeurController::class, 'create']);
 
         $router->get('/emprunts', [EmpruntGestionController::class, 'index']);
         $router->post('/emprunts/@idEmprunt:[0-9]+/valider', [EmpruntGestionController::class, 'validate']);

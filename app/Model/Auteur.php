@@ -26,4 +26,19 @@ class Auteur
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function create($nom, $prenom): ?int
+    {
+        $nom = trim($nom);
+        $prenom = trim($prenom);
+
+        if ($nom === '') {
+            return null;
+        }
+
+        $statement = $this->db->prepare('INSERT INTO auteur (nom, prenom) VALUES (?, ?)');
+        $statement->execute([$nom, $prenom === '' ? null : $prenom]);
+
+        return (int) $this->db->lastInsertId();
+    }
 }
