@@ -69,7 +69,12 @@ class ConnexionController extends BaseController
 
         $this->session->setFlash('success', 'Connexion reussie. Bienvenue ' . $utilisateur['nom'] . ' !');
 
-        if (in_array($nomRole, ['Bibliothecaire', 'Administrateur'], true)) {
+        if ($nomRole === 'Administrateur') {
+            $this->redirect('/admin');
+            return;
+        }
+
+        if ($nomRole === 'Bibliothecaire') {
             $this->redirect('/bibliothecaire');
             return;
         }

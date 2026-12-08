@@ -10,7 +10,9 @@ $statutUtilisateur = isset($statutUtilisateur) ? (string) $statutUtilisateur : '
 $csrfToken = isset($csrfToken) ? (string) $csrfToken : '';
 $navActive = isset($navActive) ? (string) $navActive : '';
 $flashMessages = isset($flashMessages) && is_array($flashMessages) ? $flashMessages : [];
-$estStaff = in_array($roleUtilisateur, ['Bibliothecaire', 'Administrateur'], true);
+$estAdministrateur = $roleUtilisateur === 'Administrateur';
+$estBibliothecaire = $roleUtilisateur === 'Bibliothecaire';
+$estStaff = $estBibliothecaire || $estAdministrateur;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -20,11 +22,11 @@ $estStaff = in_array($roleUtilisateur, ['Bibliothecaire', 'Administrateur'], tru
     <title><?= escapeView($titrePage) ?> - Bibliothèque Gestion</title>
     <link rel="stylesheet" href="<?= escapeView($baseUrl) ?>css/style.css">
 </head>
-<body data-role="<?= $estStaff ? 'bibliothecaire' : 'utilisateur' ?>">
+<body data-role="<?= $estAdministrateur ? 'administrateur' : ($estBibliothecaire ? 'bibliothecaire' : 'utilisateur') ?>">
     <header class="topbar">
         <button class="menu-btn" type="button" aria-label="Ouvrir le menu">☰</button>
         <div class="brand">
-            📚 <?= $estStaff ? 'Espace bibliothécaire' : 'Mon espace' ?>
+            📚 <?= $estAdministrateur ? 'Espace administrateur' : ($estBibliothecaire ? 'Espace bibliothécaire' : 'Mon espace') ?>
         </div>
         <div class="top-right auth-nav">
             <span>Bonjour, <?= escapeView($nomUtilisateur) ?></span>
@@ -40,7 +42,14 @@ $estStaff = in_array($roleUtilisateur, ['Bibliothecaire', 'Administrateur'], tru
             <button class="close-btn" type="button" aria-label="Fermer le menu">×</button>
         </div>
 
-        <?php if ($estStaff): ?>
+        <?php if ($estAdministrateur): ?>
+            <div class="nav-label">Administration</div>
+            <a class="nav-link <?= $navActive === 'tableau-de-bord' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>admin">⌂ Tableau de bord</a>
+            <a class="nav-link <?= $navActive === 'comptes' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>admin/comptes">👤 Comptes staff</a>
+            <a class="nav-link <?= $navActive === 'regles' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>admin/regles">⚙ Règles de prêt</a>
+            <a class="nav-link <?= $navActive === 'catalogue-administration' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>admin/catalogue">▤ Catégories et rayons</a>
+            <a class="nav-link <?= $navActive === 'livres' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres">▤ Livres &amp; exemplaires</a>
+        <?php elseif ($estStaff): ?>
             <div class="nav-label">Bibliothèque</div>
             <a class="nav-link <?= $navActive === 'tableau-de-bord' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire">⌂ Tableau de bord</a>
             <a class="nav-link <?= $navActive === 'livres' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres">▤ Livres &amp; exemplaires</a>

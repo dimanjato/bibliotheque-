@@ -16,7 +16,8 @@ use Throwable;
  */
 class Livre
 {
-    private const SELECT_LIVRE = "SELECT l.id, l.titre, l.annee_pub, l.resume, l.couverture, l.rayon,
+    private const SELECT_LIVRE = "SELECT l.id, l.titre, l.annee_pub, l.resume, l.couverture,
+            COALESCE(r.nom, l.rayon) AS rayon,
             l.id_auteur, l.id_genre, l.id_editeur,
             a.nom AS auteur_nom, a.prenom AS auteur_prenom,
             g.nom AS genre_nom,
@@ -36,7 +37,8 @@ class Livre
         FROM livre l
         INNER JOIN auteur a ON a.id = l.id_auteur
         INNER JOIN genre g ON g.id = l.id_genre
-        LEFT JOIN editeur e ON e.id = l.id_editeur";
+        LEFT JOIN editeur e ON e.id = l.id_editeur
+        LEFT JOIN rayon r ON r.id = l.id_rayon";
 
     /** @var PDO */
     private $connexionBaseDonnees;
@@ -128,11 +130,199 @@ class Livre
     public function getGenres(): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
-            'SELECT id, nom FROM genre ORDER BY nom ASC'
+            'SELECT g.id, g.nom, g.id_categorie, c.nom AS categorie_nom
+             FROM genre g
+             LEFT JOIN categorie c ON c.id = g.id_categorie
+             ORDER BY c.nom ASC, g.nom ASC'
         );
         $requetePreparee->execute();
 
         return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public function getCategories(): array
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'SELECT id, nom FROM categorie ORDER BY nom ASC'
+        );
+        $requetePreparee->execute();
+
+        return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public function getRayons(): array
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'SELECT id, nom FROM rayon ORDER BY nom ASC'
+        );
+        $requetePreparee->execute();
+
+        return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function createCategorie(string $nomCategorie): bool
+    {
+        $nomCategorie = trim($nomCategorie);
+
+        if ($nomCategorie === '' || $this->hasCategorieName($nomCategorie, null)) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'INSERT INTO categorie (nom) VALUES (?)'
+        );
+
+        return $requetePreparee->execute([$nomCategorie]);
+    }
+
+    public function updateCategorie(int $idCategorie, string $nomCategorie): bool
+    {
+        $nomCategorie = trim($nomCategorie);
+
+        if ($nomCategorie === '' || !$this->hasCategorie($idCategorie)
+            || $this->hasCategorieName($nomCategorie, $idCategorie)) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'UPDATE categorie SET nom = ? WHERE id = ?'
+        );
+
+        return $requetePreparee->execute([$nomCategorie, $idCategorie]);
+    }
+
+    public function deleteCategorie(int $idCategorie): bool
+    {
+        $requeteGenres = $this->connexionBaseDonnees->prepare(
+            'SELECT COUNT(*) FROM genre WHERE id_categorie = ?'
+        );
+        $requeteGenres->execute([$idCategorie]);
+
+        if ((int) $requeteGenres->fetchColumn() > 0) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'DELETE FROM categorie WHERE id = ?'
+        );
+        $requetePreparee->execute([$idCategorie]);
+
+        return $requetePreparee->rowCount() === 1;
+    }
+
+    public function createGenre(string $nomGenre, int $idCategorie): bool
+    {
+        $nomGenre = trim($nomGenre);
+
+        if ($nomGenre === '' || !$this->hasCategorie($idCategorie) || $this->hasGenreName($nomGenre, null)) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'INSERT INTO genre (nom, id_categorie) VALUES (?, ?)'
+        );
+
+        return $requetePreparee->execute([$nomGenre, $idCategorie]);
+    }
+
+    public function updateGenre(int $idGenre, string $nomGenre, int $idCategorie): bool
+    {
+        $nomGenre = trim($nomGenre);
+
+        if ($nomGenre === '' || !$this->hasGenre($idGenre) || !$this->hasCategorie($idCategorie)
+            || $this->hasGenreName($nomGenre, $idGenre)) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'UPDATE genre SET nom = ?, id_categorie = ? WHERE id = ?'
+        );
+
+        return $requetePreparee->execute([$nomGenre, $idCategorie, $idGenre]);
+    }
+
+    public function deleteGenre(int $idGenre): bool
+    {
+        $requeteLivres = $this->connexionBaseDonnees->prepare(
+            'SELECT COUNT(*) FROM livre WHERE id_genre = ?'
+        );
+        $requeteLivres->execute([$idGenre]);
+
+        if ((int) $requeteLivres->fetchColumn() > 0) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'DELETE FROM genre WHERE id = ?'
+        );
+        $requetePreparee->execute([$idGenre]);
+
+        return $requetePreparee->rowCount() === 1;
+    }
+
+    public function createRayon(string $nomRayon): bool
+    {
+        $nomRayon = trim($nomRayon);
+
+        if ($nomRayon === '' || $this->hasRayonName($nomRayon, null)) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'INSERT INTO rayon (nom) VALUES (?)'
+        );
+
+        return $requetePreparee->execute([$nomRayon]);
+    }
+
+    public function updateRayon(int $idRayon, string $nomRayon): bool
+    {
+        $nomRayon = trim($nomRayon);
+
+        if ($nomRayon === '' || !$this->hasRayon($idRayon) || $this->hasRayonName($nomRayon, $idRayon)) {
+            return false;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'UPDATE rayon SET nom = ? WHERE id = ?'
+        );
+
+        return $requetePreparee->execute([$nomRayon, $idRayon]);
+    }
+
+    public function deleteRayon(int $idRayon): bool
+    {
+        $requeteRayon = $this->connexionBaseDonnees->prepare(
+            'SELECT nom FROM rayon WHERE id = ? LIMIT 1'
+        );
+        $requeteRayon->execute([$idRayon]);
+        $nomRayon = $requeteRayon->fetchColumn();
+
+        if (!is_string($nomRayon)) {
+            return false;
+        }
+
+        $requeteLivres = $this->connexionBaseDonnees->prepare(
+            'SELECT COUNT(*) FROM livre WHERE id_rayon = ? OR rayon = ?'
+        );
+        $requeteLivres->execute([$idRayon, $nomRayon]);
+
+        if ((int) $requeteLivres->fetchColumn() > 0) {
+            return false;
+        }
+
+        $requeteSuppression = $this->connexionBaseDonnees->prepare(
+            'DELETE FROM rayon WHERE id = ?'
+        );
+        $requeteSuppression->execute([$idRayon]);
+
+        return $requeteSuppression->rowCount() === 1;
     }
 
     /**
@@ -215,9 +405,11 @@ class Livre
         string $couverture,
         string $rayon
     ): int {
+        $idRayon = $this->getOrCreateRayonId($rayon);
         $requetePreparee = $this->connexionBaseDonnees->prepare(
-            'INSERT INTO livre (titre, id_auteur, annee_pub, id_genre, id_editeur, resume, couverture, rayon)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO livre
+                (titre, id_auteur, annee_pub, id_genre, id_editeur, resume, couverture, rayon, id_rayon)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $requetePreparee->execute([
             $titre,
@@ -228,6 +420,7 @@ class Livre
             $resume,
             $couverture,
             $rayon,
+            $idRayon,
         ]);
 
         return (int) $this->connexionBaseDonnees->lastInsertId();
@@ -244,10 +437,11 @@ class Livre
         string $couverture,
         string $rayon
     ): bool {
+        $idRayon = $this->getOrCreateRayonId($rayon);
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'UPDATE livre
              SET titre = ?, id_auteur = ?, annee_pub = ?, id_genre = ?, id_editeur = ?,
-                 resume = ?, couverture = ?, rayon = ?
+                 resume = ?, couverture = ?, rayon = ?, id_rayon = ?
              WHERE id = ?'
         );
 
@@ -260,6 +454,7 @@ class Livre
             $resume,
             $couverture,
             $rayon,
+            $idRayon,
             $idLivre,
         ]);
     }
@@ -365,5 +560,109 @@ class Livre
         );
 
         return $requetePreparee->execute([$idExemplaire]);
+    }
+
+    private function getOrCreateRayonId(string $nomRayon): ?int
+    {
+        $nomRayon = trim($nomRayon);
+
+        if ($nomRayon === '') {
+            return null;
+        }
+
+        $requeteRayon = $this->connexionBaseDonnees->prepare(
+            'SELECT id FROM rayon WHERE nom = ? LIMIT 1'
+        );
+        $requeteRayon->execute([$nomRayon]);
+        $idRayon = $requeteRayon->fetchColumn();
+
+        if ($idRayon !== false) {
+            return (int) $idRayon;
+        }
+
+        $requeteInsertion = $this->connexionBaseDonnees->prepare(
+            'INSERT INTO rayon (nom) VALUES (?)'
+        );
+        $requeteInsertion->execute([$nomRayon]);
+
+        return (int) $this->connexionBaseDonnees->lastInsertId();
+    }
+
+    private function hasCategorie(int $idCategorie): bool
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'SELECT COUNT(*) FROM categorie WHERE id = ?'
+        );
+        $requetePreparee->execute([$idCategorie]);
+
+        return (int) $requetePreparee->fetchColumn() > 0;
+    }
+
+    private function hasCategorieName(string $nomCategorie, ?int $idCategorieExclu): bool
+    {
+        $requeteSql = 'SELECT COUNT(*) FROM categorie WHERE nom = ?';
+        $valeursParametres = [$nomCategorie];
+
+        if ($idCategorieExclu !== null) {
+            $requeteSql .= ' AND id <> ?';
+            $valeursParametres[] = $idCategorieExclu;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare($requeteSql);
+        $requetePreparee->execute($valeursParametres);
+
+        return (int) $requetePreparee->fetchColumn() > 0;
+    }
+
+    private function hasGenre(int $idGenre): bool
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'SELECT COUNT(*) FROM genre WHERE id = ?'
+        );
+        $requetePreparee->execute([$idGenre]);
+
+        return (int) $requetePreparee->fetchColumn() > 0;
+    }
+
+    private function hasGenreName(string $nomGenre, ?int $idGenreExclu): bool
+    {
+        $requeteSql = 'SELECT COUNT(*) FROM genre WHERE nom = ?';
+        $valeursParametres = [$nomGenre];
+
+        if ($idGenreExclu !== null) {
+            $requeteSql .= ' AND id <> ?';
+            $valeursParametres[] = $idGenreExclu;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare($requeteSql);
+        $requetePreparee->execute($valeursParametres);
+
+        return (int) $requetePreparee->fetchColumn() > 0;
+    }
+
+    private function hasRayon(int $idRayon): bool
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'SELECT COUNT(*) FROM rayon WHERE id = ?'
+        );
+        $requetePreparee->execute([$idRayon]);
+
+        return (int) $requetePreparee->fetchColumn() > 0;
+    }
+
+    private function hasRayonName(string $nomRayon, ?int $idRayonExclu): bool
+    {
+        $requeteSql = 'SELECT COUNT(*) FROM rayon WHERE nom = ?';
+        $valeursParametres = [$nomRayon];
+
+        if ($idRayonExclu !== null) {
+            $requeteSql .= ' AND id <> ?';
+            $valeursParametres[] = $idRayonExclu;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare($requeteSql);
+        $requetePreparee->execute($valeursParametres);
+
+        return (int) $requetePreparee->fetchColumn() > 0;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Avis;
+use App\Model\Administration;
 use App\Model\Emprunt;
 use App\Model\Favori;
 use App\Model\Livre;
@@ -117,6 +118,17 @@ abstract class BaseController
         $connexionBaseDonnees = $this->app->db();
 
         return new Parametre($connexionBaseDonnees);
+    }
+
+    /**
+     * Construit le modele Administration avec la connexion PDO partagee.
+     */
+    protected function getAdministrationModel(): Administration
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Administration($connexionBaseDonnees);
     }
 
     /**

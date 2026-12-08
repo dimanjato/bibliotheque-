@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Model;
 
 use PDO;
+use RuntimeException;
+use Throwable;
 
 /**
  * Modele de la table `parametre` (cle / valeur).
@@ -85,5 +87,28 @@ class Parametre
         );
 
         return $requeteInsertion->execute([$cle, $valeur]);
+    }
+
+    /**
+     * @param array<string,string> $valeurs
+     */
+    public function updateValeurs(array $valeurs): bool
+    {
+        $this->connexionBaseDonnees->beginTransaction();
+
+        try {
+            foreach ($valeurs as $cle => $valeur) {
+                if (!$this->updateValeur($cle, $valeur)) {
+                    throw new RuntimeException('La mise a jour du parametre ' . $cle . ' a echoue.');
+                }
+            }
+
+            $this->connexionBaseDonnees->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            $this->connexionBaseDonnees->rollBack();
+            throw $exception;
+        }
     }
 }

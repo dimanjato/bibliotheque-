@@ -1,6 +1,10 @@
 <?php
 
 use App\Controller\AccueilController;
+use App\Controller\AdminCatalogueController;
+use App\Controller\AdminCompteController;
+use App\Controller\AdminController;
+use App\Controller\AdminReglesController;
 use App\Controller\AvisController;
 use App\Controller\BibliothecaireController;
 use App\Controller\CatalogueController;
@@ -27,10 +31,12 @@ use flight\net\Router;
  */
 
 $filtreUtilisateur = new RoleFilter($app, ['Utilisateur']);
-$filtreBibliothecaire = new RoleFilter($app, ['Bibliothecaire', 'Administrateur']);
+$filtreBibliothecaire = new RoleFilter($app, ['Bibliothecaire']);
+$filtreGestionCatalogue = new RoleFilter($app, ['Bibliothecaire', 'Administrateur']);
+$filtreAdministrateur = new RoleFilter($app, ['Administrateur']);
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
-$router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBibliothecaire) {
+$router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBibliothecaire, $filtreAdministrateur) {
 
     // Pages visiteur publiques.
     $router->get('/', [AccueilController::class, 'index']);
@@ -77,16 +83,6 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
     $router->group('/bibliothecaire', function (Router $router) {
         $router->get('', [BibliothecaireController::class, 'index']);
 
-        $router->get('/livres', [LivreGestionController::class, 'index']);
-        $router->get('/livres/nouveau', [LivreGestionController::class, 'createForm']);
-        $router->post('/livres', [LivreGestionController::class, 'create']);
-        $router->get('/livres/@idLivre:[0-9]+/modifier', [LivreGestionController::class, 'editForm']);
-        $router->post('/livres/@idLivre:[0-9]+', [LivreGestionController::class, 'update']);
-        $router->post('/livres/@idLivre:[0-9]+/supprimer', [LivreGestionController::class, 'delete']);
-        $router->post('/livres/@idLivre:[0-9]+/exemplaires', [LivreGestionController::class, 'createExemplaire']);
-        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+', [LivreGestionController::class, 'updateExemplaire']);
-        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+/supprimer', [LivreGestionController::class, 'deleteExemplaire']);
-
         $router->get('/emprunts', [EmpruntGestionController::class, 'index']);
         $router->post('/emprunts/@idEmprunt:[0-9]+/valider', [EmpruntGestionController::class, 'validate']);
         $router->post('/emprunts/@idEmprunt:[0-9]+/retour', [EmpruntGestionController::class, 'returnBook']);
@@ -98,5 +94,41 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
         $router->post('/membres/@idUtilisateur:[0-9]+/bloquer', [MembreGestionController::class, 'block']);
         $router->post('/membres/@idUtilisateur:[0-9]+/debloquer', [MembreGestionController::class, 'unblock']);
     }, [$filtreBibliothecaire]);
+
+    // L'administrateur peut gerer le catalogue, mais pas les operations de pret.
+    $router->group('/bibliothecaire', function (Router $router) {
+        $router->get('/livres', [LivreGestionController::class, 'index']);
+        $router->get('/livres/nouveau', [LivreGestionController::class, 'createForm']);
+        $router->post('/livres', [LivreGestionController::class, 'create']);
+        $router->get('/livres/@idLivre:[0-9]+/modifier', [LivreGestionController::class, 'editForm']);
+        $router->post('/livres/@idLivre:[0-9]+', [LivreGestionController::class, 'update']);
+        $router->post('/livres/@idLivre:[0-9]+/supprimer', [LivreGestionController::class, 'delete']);
+        $router->post('/livres/@idLivre:[0-9]+/exemplaires', [LivreGestionController::class, 'createExemplaire']);
+        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+', [LivreGestionController::class, 'updateExemplaire']);
+        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+/supprimer', [LivreGestionController::class, 'deleteExemplaire']);
+    }, [$filtreGestionCatalogue]);
+
+    // Espace administrateur: comptes staff, regles et referentiels.
+    $router->group('/admin', function (Router $router) {
+        $router->get('', [AdminController::class, 'index']);
+
+        $router->get('/comptes', [AdminCompteController::class, 'index']);
+        $router->post('/comptes', [AdminCompteController::class, 'create']);
+        $router->post('/comptes/@idUtilisateur:[0-9]+/supprimer', [AdminCompteController::class, 'delete']);
+
+        $router->get('/regles', [AdminReglesController::class, 'index']);
+        $router->post('/regles', [AdminReglesController::class, 'update']);
+
+        $router->get('/catalogue', [AdminCatalogueController::class, 'index']);
+        $router->post('/catalogue/categories', [AdminCatalogueController::class, 'createCategorie']);
+        $router->post('/catalogue/categories/@idCategorie:[0-9]+', [AdminCatalogueController::class, 'updateCategorie']);
+        $router->post('/catalogue/categories/@idCategorie:[0-9]+/supprimer', [AdminCatalogueController::class, 'deleteCategorie']);
+        $router->post('/catalogue/genres', [AdminCatalogueController::class, 'createGenre']);
+        $router->post('/catalogue/genres/@idGenre:[0-9]+', [AdminCatalogueController::class, 'updateGenre']);
+        $router->post('/catalogue/genres/@idGenre:[0-9]+/supprimer', [AdminCatalogueController::class, 'deleteGenre']);
+        $router->post('/catalogue/rayons', [AdminCatalogueController::class, 'createRayon']);
+        $router->post('/catalogue/rayons/@idRayon:[0-9]+', [AdminCatalogueController::class, 'updateRayon']);
+        $router->post('/catalogue/rayons/@idRayon:[0-9]+/supprimer', [AdminCatalogueController::class, 'deleteRayon']);
+    }, [$filtreAdministrateur]);
 
 }, [SecurityHeadersMiddleware::class]);
