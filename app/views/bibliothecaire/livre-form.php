@@ -7,8 +7,8 @@ $valeurAnnee = $anciennesValeurs['anneePublication'] ?? (string) ($livre['annee_
 $valeurIdGenre = (int) ($anciennesValeurs['idGenre'] ?? ($livre['id_genre'] ?? 0));
 $valeurIdEditeur = (int) ($anciennesValeurs['idEditeur'] ?? ($livre['id_editeur'] ?? 0));
 $valeurResume = $anciennesValeurs['resume'] ?? (string) ($livre['resume'] ?? '');
-$valeurCouverture = $anciennesValeurs['couverture'] ?? (string) ($livre['couverture'] ?? '');
 $valeurRayon = $anciennesValeurs['rayon'] ?? (string) ($livre['rayon'] ?? '');
+$contexteLivre = $estModification ? '?idLivre=' . (int) $livre['id'] : '';
 $actionFormulaire = $estModification
     ? $baseUrl . 'bibliothecaire/livres/' . (int) $livre['id']
     : $baseUrl . 'bibliothecaire/livres';
@@ -25,7 +25,7 @@ $actionFormulaire = $estModification
 <?php renderFlashMessages($flashMessages); ?>
 
 <section class="panel">
-    <form method="post" action="<?= escapeView($actionFormulaire) ?>" class="form">
+    <form method="post" enctype="multipart/form-data" action="<?= escapeView($actionFormulaire) ?>" class="form">
         <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">
 
         <label for="titre">Titre</label>
@@ -87,7 +87,13 @@ $actionFormulaire = $estModification
             </div>
             <div>
                 <label for="couverture">Fichier de couverture</label>
-                <input id="couverture" type="text" name="couverture" value="<?= escapeView($valeurCouverture) ?>" placeholder="uploads/mon-livre.jpg">
+                <input id="couverture" type="file" name="couverture" accept="image/jpeg,image/png,image/webp,image/gif">
+                <small>JPG, PNG, WebP ou GIF, 5 Mo maximum.</small>
+                <?php if (isset($erreurs['couverture'])): ?><p class="field-error"><?= escapeView($erreurs['couverture']) ?></p><?php endif; ?>
+                <?php if ($estModification && !empty($livre['couverture'])): ?>
+                    <p>Couverture actuelle :</p>
+                    <img src="<?= escapeView($baseUrl) ?>couverture/<?= (int) $livre['id'] ?>" alt="Couverture actuelle de <?= escapeView($valeurTitre) ?>" width="120">
+                <?php endif; ?>
             </div>
         </div>
 
@@ -96,6 +102,13 @@ $actionFormulaire = $estModification
 
         <button class="btn" type="submit"><?= $estModification ? 'Enregistrer les modifications' : 'Créer le livre' ?></button>
     </form>
+
+    <?php if ($roleUtilisateur === 'Bibliothecaire'): ?>
+        <div class="form-row">
+            <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/auteurs/nouveau<?= escapeView($contexteLivre) ?>">Ajouter un auteur</a>
+            <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/editeurs/nouveau<?= escapeView($contexteLivre) ?>">Ajouter un éditeur</a>
+        </div>
+    <?php endif; ?>
 
     <?php if ($estModification): ?>
         <form method="post" action="<?= escapeView($baseUrl) ?>bibliothecaire/livres/<?= (int) $livre['id'] ?>/supprimer"

@@ -26,4 +26,25 @@ class Editeur
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function create($nom): ?int
+    {
+        $nom = trim($nom);
+
+        if ($nom === '') {
+            return null;
+        }
+
+        $statement = $this->db->prepare('SELECT id FROM editeur WHERE LOWER(nom) = LOWER(?)');
+        $statement->execute([$nom]);
+
+        if ($statement->fetchColumn() !== false) {
+            return null;
+        }
+
+        $statement = $this->db->prepare('INSERT INTO editeur (nom) VALUES (?)');
+        $statement->execute([$nom]);
+
+        return (int) $this->db->lastInsertId();
+    }
 }

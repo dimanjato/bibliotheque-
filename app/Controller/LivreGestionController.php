@@ -4,12 +4,23 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use flight\net\UploadedFile;
+use RuntimeException;
+use Throwable;
+
 /**
  * Gestion du catalogue et des exemplaires physiques par le bibliothecaire.
  */
 class LivreGestionController extends BaseController
 {
     private const ETATS_EXEMPLAIRE = ['neuf', 'bon_etat', 'abime', 'perdu', 'en_reparation'];
+    private const MAX_COUVERTURE_SIZE = 5242880;
+    private const TYPES_COUVERTURE = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
+    ];
 
     public function index(): void
     {
@@ -38,7 +49,7 @@ class LivreGestionController extends BaseController
 
     public function createForm(): void
     {
-        $this->renderLivreForm(null);
+        $this->renderLivreForm(null, [], $this->getReferentielSelectionne());
     }
 
     public function create(): void
@@ -50,23 +61,37 @@ class LivreGestionController extends BaseController
         }
 
         $donnees = $this->getLivreFormData();
+        $upload = $this->prepareCouvertureUpload('');
+        $donnees['couverture'] = $upload['path'];
         $erreurs = $this->validateLivreForm($donnees);
+        if ($upload['error'] !== null) {
+            $erreurs['couverture'] = $upload['error'];
+        }
 
         if ($erreurs !== []) {
             $this->renderLivreForm(null, $erreurs, $donnees);
             return;
         }
 
-        $idLivre = $this->getLivreModel()->createLivre(
-            $donnees['titre'],
-            (int) $donnees['idAuteur'],
-            $donnees['anneePublication'] === '' ? null : (int) $donnees['anneePublication'],
-            (int) $donnees['idGenre'],
-            $donnees['idEditeur'] === '' ? null : (int) $donnees['idEditeur'],
-            $donnees['resume'],
-            $donnees['couverture'],
-            $donnees['rayon']
-        );
+        if ($upload['file'] !== null) {
+            $this->storeCouvertureUpload($upload['file'], $upload['destination']);
+        }
+
+        try {
+            $idLivre = $this->getLivreModel()->createLivre(
+                $donnees['titre'],
+                (int) $donnees['idAuteur'],
+                $donnees['anneePublication'] === '' ? null : (int) $donnees['anneePublication'],
+                (int) $donnees['idGenre'],
+                $donnees['idEditeur'] === '' ? null : (int) $donnees['idEditeur'],
+                $donnees['resume'],
+                $donnees['couverture'],
+                $donnees['rayon']
+            );
+        } catch (Throwable $exception) {
+            $this->removeFailedCouvertureUpload($upload['destination'], $exception);
+            throw $exception;
+        }
 
         $this->session->setFlash('success', 'Livre ajoute. Vous pouvez maintenant ajouter des exemplaires.');
         $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
@@ -82,7 +107,7 @@ class LivreGestionController extends BaseController
             return;
         }
 
-        $this->renderLivreForm($livre);
+        $this->renderLivreForm($livre, [], $this->getReferentielSelectionne());
     }
 
     public function update(string $idLivre): void
@@ -102,27 +127,62 @@ class LivreGestionController extends BaseController
         }
 
         $donnees = $this->getLivreFormData();
+        $upload = $this->prepareCouvertureUpload((string) ($livre['couverture'] ?? ''));
+        $donnees['couverture'] = $upload['path'];
         $erreurs = $this->validateLivreForm($donnees);
+        if ($upload['error'] !== null) {
+            $erreurs['couverture'] = $upload['error'];
+        }
 
         if ($erreurs !== []) {
             $this->renderLivreForm($livre, $erreurs, $donnees);
             return;
         }
 
-        $this->getLivreModel()->updateLivre(
-            $idLivre,
-            $donnees['titre'],
-            (int) $donnees['idAuteur'],
-            $donnees['anneePublication'] === '' ? null : (int) $donnees['anneePublication'],
-            (int) $donnees['idGenre'],
-            $donnees['idEditeur'] === '' ? null : (int) $donnees['idEditeur'],
-            $donnees['resume'],
-            $donnees['couverture'],
-            $donnees['rayon']
-        );
+        if ($upload['file'] !== null) {
+            $this->storeCouvertureUpload($upload['file'], $upload['destination']);
+        }
+
+        try {
+            $updated = $this->getLivreModel()->updateLivre(
+                $idLivre,
+                $donnees['titre'],
+                (int) $donnees['idAuteur'],
+                $donnees['anneePublication'] === '' ? null : (int) $donnees['anneePublication'],
+                (int) $donnees['idGenre'],
+                $donnees['idEditeur'] === '' ? null : (int) $donnees['idEditeur'],
+                $donnees['resume'],
+                $donnees['couverture'],
+                $donnees['rayon']
+            );
+
+            if (!$updated) {
+                throw new RuntimeException('La mise a jour du livre a echoue.');
+            }
+        } catch (Throwable $exception) {
+            $this->removeFailedCouvertureUpload($upload['destination'], $exception);
+            throw $exception;
+        }
 
         $this->session->setFlash('success', 'Livre mis a jour.');
-        $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
+        $this->redirect('/bibliothecaire/livres');
+    }
+
+    /**
+     * @return array<string,string>
+     */
+    private function getReferentielSelectionne(): array
+    {
+        $anciennesValeurs = [];
+
+        foreach (['idAuteur', 'idEditeur'] as $champ) {
+            $identifiant = $this->getQueryInt($champ);
+            if ($identifiant !== null) {
+                $anciennesValeurs[$champ] = (string) $identifiant;
+            }
+        }
+
+        return $anciennesValeurs;
     }
 
     public function delete(string $idLivre): void
@@ -246,9 +306,119 @@ class LivreGestionController extends BaseController
             'idGenre' => $this->getRequestValue('idGenre'),
             'idEditeur' => $this->getRequestValue('idEditeur'),
             'resume' => $this->getRequestValue('resume'),
-            'couverture' => $this->getRequestValue('couverture'),
             'rayon' => $this->getRequestValue('rayon'),
         ];
+    }
+
+    /**
+     * @param string $couvertureExistante
+     * @return array{file:UploadedFile|null,path:string,destination:string|null,error:string|null}
+     */
+    private function prepareCouvertureUpload($couvertureExistante): array
+    {
+        $fichiers = $this->app->request()->getUploadedFiles();
+        $fichier = $fichiers['couverture'] ?? null;
+
+        if ($fichier === null || ($fichier instanceof UploadedFile && $fichier->getError() === UPLOAD_ERR_NO_FILE)) {
+            return [
+                'file' => null,
+                'path' => $couvertureExistante,
+                'destination' => null,
+                'error' => null,
+            ];
+        }
+
+        if (!$fichier instanceof UploadedFile) {
+            return [
+                'file' => null,
+                'path' => $couvertureExistante,
+                'destination' => null,
+                'error' => 'Le transfert de la couverture a echoue.',
+            ];
+        }
+
+        if ($fichier->getError() === UPLOAD_ERR_INI_SIZE || $fichier->getError() === UPLOAD_ERR_FORM_SIZE) {
+            return [
+                'file' => null,
+                'path' => $couvertureExistante,
+                'destination' => null,
+                'error' => 'La couverture ne doit pas depasser 5 Mo.',
+            ];
+        }
+
+        if ($fichier->getError() !== UPLOAD_ERR_OK) {
+            return [
+                'file' => null,
+                'path' => $couvertureExistante,
+                'destination' => null,
+                'error' => 'Le transfert de la couverture a echoue.',
+            ];
+        }
+
+        if ($fichier->getSize() <= 0 || $fichier->getSize() > self::MAX_COUVERTURE_SIZE) {
+            return [
+                'file' => null,
+                'path' => $couvertureExistante,
+                'destination' => null,
+                'error' => 'La couverture ne doit pas depasser 5 Mo.',
+            ];
+        }
+
+        $typeMime = (new \finfo(FILEINFO_MIME_TYPE))->file($fichier->getTempName());
+        $extension = is_string($typeMime) ? (self::TYPES_COUVERTURE[$typeMime] ?? null) : null;
+
+        if ($extension === null) {
+            return [
+                'file' => null,
+                'path' => $couvertureExistante,
+                'destination' => null,
+                'error' => 'Le fichier doit etre une image JPG, PNG, WebP ou GIF.',
+            ];
+        }
+
+        $nomFichier = bin2hex(random_bytes(16)) . '.' . $extension;
+        $destination = dirname(__DIR__, 2)
+            . DIRECTORY_SEPARATOR . 'public'
+            . DIRECTORY_SEPARATOR . 'uploads'
+            . DIRECTORY_SEPARATOR . $nomFichier;
+
+        return [
+            'file' => $fichier,
+            'path' => 'uploads/' . $nomFichier,
+            'destination' => $destination,
+            'error' => null,
+        ];
+    }
+
+    /**
+     * @param UploadedFile $fichier
+     * @param string $destination
+     */
+    private function storeCouvertureUpload($fichier, $destination): void
+    {
+        if (!is_string($destination) || $destination === '') {
+            throw new RuntimeException('Chemin de couverture invalide.');
+        }
+
+        $dossierUploads = dirname($destination);
+        if (!is_dir($dossierUploads) && !mkdir($dossierUploads, 0755, true) && !is_dir($dossierUploads)) {
+            throw new RuntimeException('Impossible de creer le dossier des couvertures.');
+        }
+
+        if (file_exists($destination) || !move_uploaded_file($fichier->getTempName(), $destination)) {
+            throw new RuntimeException('Impossible d\'enregistrer le fichier de couverture.');
+        }
+    }
+
+    /**
+     * @param string|null $destination
+     * @param Throwable $exception
+     */
+    private function removeFailedCouvertureUpload($destination, $exception): void
+    {
+        if (is_string($destination) && is_file($destination) && !unlink($destination)) {
+            throw new RuntimeException('Impossible de nettoyer le fichier de couverture apres echec.', 0, $exception);
+        }
     }
 
     /**
@@ -273,6 +443,11 @@ class LivreGestionController extends BaseController
 
         if ($donnees['anneePublication'] !== '' && !ctype_digit($donnees['anneePublication'])) {
             $erreurs['anneePublication'] = 'L\'annee doit etre un nombre.';
+        } elseif (
+            $donnees['anneePublication'] !== ''
+            && (int) $donnees['anneePublication'] > (int) date('Y')
+        ) {
+            $erreurs['anneePublication'] = 'L\'annee ne peut pas etre superieure a l\'annee actuelle.';
         }
 
         return $erreurs;
