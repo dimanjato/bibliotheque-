@@ -53,8 +53,9 @@ class AdminCompteController extends BaseController
         $this->redirect('/admin/comptes');
     }
 
-    public function delete($idUtilisateur): void
+    public function delete(int $idUtilisateur): void
     {
+        $idUtilisateur = (int) $idUtilisateur;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/admin/comptes');

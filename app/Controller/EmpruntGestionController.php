@@ -31,8 +31,9 @@ class EmpruntGestionController extends BaseController
         ]);
     }
 
-    public function validate($idEmprunt): void
+    public function validate(string $idEmprunt): void
     {
+        $idEmprunt = (int) $idEmprunt;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/emprunts');
@@ -50,8 +51,9 @@ class EmpruntGestionController extends BaseController
         $this->redirect('/bibliothecaire/emprunts');
     }
 
-    public function returnBook($idEmprunt): void
+    public function returnBook(string $idEmprunt): void
     {
+        $idEmprunt = (int) $idEmprunt;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/emprunts');
@@ -84,8 +86,9 @@ class EmpruntGestionController extends BaseController
         $this->redirect('/bibliothecaire/emprunts');
     }
 
-    public function cancel($idEmprunt): void
+    public function cancel(string $idEmprunt): void
     {
+        $idEmprunt = (int) $idEmprunt;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/emprunts');

@@ -26,6 +26,10 @@ if (file_exists(__DIR__ . $ds . 'config.php') === false) {
 
 $app = Flight::app();
 $config = require(__DIR__ . $ds . 'config.php');
+$app->set('flight.base_url', $config['app']['base_url'] ?? '/');
+$app->set('flight.views.path', __DIR__ . $ds . '..' . $ds . 'views');
+$app->set('flight.views.extension', '.php');
+$app->set('csp_nonce', bin2hex(random_bytes(16)));
 
 require(__DIR__ . $ds . 'services.php');
 

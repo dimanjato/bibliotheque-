@@ -11,9 +11,10 @@ namespace App\Controller;
  */
 class CouvertureController extends BaseController
 {
-    public function show($idLivre): void
+    public function show(string $idLivre): void
     {
-        $livre = $this->getLivreModel()->getLivreById((int) $idLivre);
+        $idLivre = (int) $idLivre;
+        $livre = $this->getLivreModel()->getLivreById($idLivre);
 
         if ($livre === null || empty($livre['couverture'])) {
             $this->app->halt(404, 'Couverture introuvable.');

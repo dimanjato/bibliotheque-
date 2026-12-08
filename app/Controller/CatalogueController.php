@@ -38,8 +38,9 @@ class CatalogueController extends BaseController
     /**
      * Affiche la fiche detaillee d'un livre.
      */
-    public function show($idLivre): void
+    public function show(string $idLivre): void
     {
+        $idLivre = (int) $idLivre;
         $livre = $this->getLivreModel()->getLivreById($idLivre);
 
         if ($livre === null) {
@@ -57,7 +58,7 @@ class CatalogueController extends BaseController
         $estFavori = $estConnecte && $favoriModel->isFavori($idUtilisateur, $idLivre);
         $aDejaEmprunte = $estConnecte && $empruntModel->hasOpenEmpruntForLivre($idUtilisateur, $idLivre);
         $compteActif = ($utilisateurConnecte['statut'] ?? '') === 'actif';
-        $nombreDisponibles = (int) ($livre['nombre_disponibles'] ?? 0);
+        $nombreDisponibles = (int) ($livre['nombre_exemplaires_disponibles'] ?? 0);
 
         $this->render('visiteur/livre-detail', [
             'titrePage' => (string) $livre['titre'],
