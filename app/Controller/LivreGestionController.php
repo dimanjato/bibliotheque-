@@ -72,8 +72,9 @@ class LivreGestionController extends BaseController
         $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
     }
 
-    public function editForm(int $idLivre): void
+    public function editForm(string $idLivre): void
     {
+        $idLivre = (int) $idLivre;
         $livre = $this->getLivreModel()->getLivreById($idLivre);
 
         if ($livre === null) {
@@ -84,8 +85,9 @@ class LivreGestionController extends BaseController
         $this->renderLivreForm($livre);
     }
 
-    public function update(int $idLivre): void
+    public function update(string $idLivre): void
     {
+        $idLivre = (int) $idLivre;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
@@ -123,8 +125,9 @@ class LivreGestionController extends BaseController
         $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
     }
 
-    public function delete(int $idLivre): void
+    public function delete(string $idLivre): void
     {
+        $idLivre = (int) $idLivre;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/livres');
@@ -140,8 +143,9 @@ class LivreGestionController extends BaseController
         $this->redirect('/bibliothecaire/livres');
     }
 
-    public function createExemplaire(int $idLivre): void
+    public function createExemplaire(string $idLivre): void
     {
+        $idLivre = (int) $idLivre;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
@@ -167,8 +171,10 @@ class LivreGestionController extends BaseController
         $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
     }
 
-    public function updateExemplaire(int $idLivre, int $idExemplaire): void
+    public function updateExemplaire(string $idLivre, string $idExemplaire): void
     {
+        $idLivre = (int) $idLivre;
+        $idExemplaire = (int) $idExemplaire;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
@@ -202,8 +208,10 @@ class LivreGestionController extends BaseController
         $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
     }
 
-    public function deleteExemplaire(int $idLivre, int $idExemplaire): void
+    public function deleteExemplaire(string $idLivre, string $idExemplaire): void
     {
+        $idLivre = (int) $idLivre;
+        $idExemplaire = (int) $idExemplaire;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');

@@ -73,7 +73,9 @@ class EmpruntUtilisateurController extends BaseController
         }
 
         $empruntModel = $this->getEmpruntModel();
-        $quotaEmprunts = $this->getParametreModel()->getEntier('quota_emprunts', 5);
+        $parametreModel = $this->getParametreModel();
+        $quotaEmprunts = $parametreModel->getEntier('quota_emprunts', 5);
+        $dureeEmpruntJours = $parametreModel->getEntier('duree_emprunt_jours', 14);
 
         if ($empruntModel->countOpenEmpruntsByUtilisateur((int) $utilisateur['id']) >= $quotaEmprunts) {
             $this->session->setFlash('error', 'Quota d\'emprunts atteint. Rendez un livre avant d\'en emprunter un autre.');
@@ -96,7 +98,12 @@ class EmpruntUtilisateurController extends BaseController
         }
 
         try {
-            $empruntModel->createDemande($idLivre, (int) $utilisateur['id'], (int) $exemplaire['id']);
+            $empruntModel->createDemande(
+                $idLivre,
+                (int) $utilisateur['id'],
+                (int) $exemplaire['id'],
+                $dureeEmpruntJours
+            );
         } catch (Throwable $exception) {
             $this->session->setFlash('error', 'La demande d\'emprunt a echoue. Merci de reessayer.');
             $this->redirect('/catalogue/' . $idLivre);
@@ -107,8 +114,9 @@ class EmpruntUtilisateurController extends BaseController
         $this->redirect('/utilisateur/emprunts');
     }
 
-    public function renew(int $idEmprunt): void
+    public function renew(string $idEmprunt): void
     {
+        $idEmprunt = (int) $idEmprunt;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/utilisateur/emprunts');
@@ -140,8 +148,9 @@ class EmpruntUtilisateurController extends BaseController
         $this->redirect('/utilisateur/emprunts');
     }
 
-    public function cancel(int $idEmprunt): void
+    public function cancel(string $idEmprunt): void
     {
+        $idEmprunt = (int) $idEmprunt;
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
             $this->redirect('/utilisateur/emprunts');

@@ -143,7 +143,12 @@ class Emprunt
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    public function createDemande(int $idLivre, int $idUtilisateur, int $idExemplaire): int
+    public function createDemande(
+        int $idLivre,
+        int $idUtilisateur,
+        int $idExemplaire,
+        int $dureeEmpruntJours
+    ): int
     {
         $this->connexionBaseDonnees->beginTransaction();
 
@@ -159,12 +164,20 @@ class Emprunt
                 throw new \RuntimeException('Aucun exemplaire disponible pour cette demande.');
             }
 
+            $dateDemande = new DateTimeImmutable();
+            $dateRetourPrevue = $dateDemande->modify('+' . $dureeEmpruntJours . ' days');
             $requeteInsertion = $this->connexionBaseDonnees->prepare(
                 "INSERT INTO emprunt
                     (id_livre, id_utilisateur, id_exemplaire, date_emp, date_retour_prevue, statut, nombre_renouvellements, penalite)
-                 VALUES (?, ?, ?, ?, NULL, 'en_attente', 0, 0)"
+                 VALUES (?, ?, ?, ?, ?, 'en_attente', 0, 0)"
             );
-            $requeteInsertion->execute([$idLivre, $idUtilisateur, $idExemplaire, date('Y-m-d H:i:s')]);
+            $requeteInsertion->execute([
+                $idLivre,
+                $idUtilisateur,
+                $idExemplaire,
+                $dateDemande->format('Y-m-d H:i:s'),
+                $dateRetourPrevue->format('Y-m-d H:i:s'),
+            ]);
             $idEmprunt = (int) $this->connexionBaseDonnees->lastInsertId();
 
             $this->connexionBaseDonnees->commit();

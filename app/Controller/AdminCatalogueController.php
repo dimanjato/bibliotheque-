@@ -29,8 +29,9 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function updateCategorie(int $idCategorie): void
+    public function updateCategorie(string $idCategorie): void
     {
+        $idCategorie = (int) $idCategorie;
         if (!$this->verifierCsrf()) {
             return;
         }
@@ -44,8 +45,9 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function deleteCategorie(int $idCategorie): void
+    public function deleteCategorie(string $idCategorie): void
     {
+        $idCategorie = (int) $idCategorie;
         if (!$this->verifierCsrf()) {
             return;
         }
@@ -76,8 +78,9 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function updateGenre(int $idGenre): void
+    public function updateGenre(string $idGenre): void
     {
+        $idGenre = (int) $idGenre;
         if (!$this->verifierCsrf()) {
             return;
         }
@@ -97,8 +100,9 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function deleteGenre(int $idGenre): void
+    public function deleteGenre(string $idGenre): void
     {
+        $idGenre = (int) $idGenre;
         if (!$this->verifierCsrf()) {
             return;
         }
@@ -127,8 +131,9 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function updateRayon(int $idRayon): void
+    public function updateRayon(string $idRayon): void
     {
+        $idRayon = (int) $idRayon;
         if (!$this->verifierCsrf()) {
             return;
         }
@@ -142,8 +147,9 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function deleteRayon(int $idRayon): void
+    public function deleteRayon(string $idRayon): void
     {
+        $idRayon = (int) $idRayon;
         if (!$this->verifierCsrf()) {
             return;
         }

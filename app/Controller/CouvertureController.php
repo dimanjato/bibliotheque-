@@ -12,8 +12,9 @@ namespace App\Controller;
  */
 class CouvertureController extends BaseController
 {
-    public function show(int $idLivre): void
+    public function show(string $idLivre): void
     {
+        $idLivre = (int) $idLivre;
         $livre = $this->getLivreModel()->getLivreById($idLivre);
 
         if ($livre === null || empty($livre['couverture'])) {
