@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace App\Controller;
 
 /**
- * Sert les images de couverture stockees dans le dossier `uploads/` du projet.
+ * Sert les images de couverture stockees dans le dossier `public/uploads/`.
  *
- * On passe par un controleur (plutot qu'un lien direct) pour que les images
- * restent hors du dossier public et soient servies par une route connue.
+ * On passe par un controleur pour servir les images via une URL stable.
  */
 class CouvertureController extends BaseController
 {
-    public function show(int $idLivre): void
+    public function show(string $idLivre): void
     {
-        $livre = $this->getLivreModel()->getLivreById($idLivre);
+        $livre = $this->getLivreModel()->getLivreById((int) $idLivre);
 
         if ($livre === null || empty($livre['couverture'])) {
             $this->app->halt(404, 'Couverture introuvable.');
@@ -41,7 +40,11 @@ class CouvertureController extends BaseController
     private function getCheminFichierCouverture(string $couvertureStockee): ?string
     {
         $nomFichier = basename($couvertureStockee);
-        $cheminFichier = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $nomFichier;
+
+        $cheminFichier = dirname(__DIR__, 2)
+            . DIRECTORY_SEPARATOR . 'public'
+            . DIRECTORY_SEPARATOR . 'uploads'
+            . DIRECTORY_SEPARATOR . $nomFichier;
 
         return is_file($cheminFichier) ? $cheminFichier : null;
     }
