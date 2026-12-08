@@ -30,7 +30,7 @@ class EmpruntTest extends TestCase
         $this->connexion->exec('UPDATE exemplaire SET disponible = 0 WHERE id = 1');
 
         try {
-            $this->empruntModel->createDemande(1, 1, 1);
+            $this->empruntModel->createDemande(1, 1, 1, 14);
             self::fail('Une demande ne doit pas prendre un exemplaire indisponible.');
         } catch (RuntimeException $exception) {
             self::assertSame('Aucun exemplaire disponible pour cette demande.', $exception->getMessage());
@@ -42,12 +42,16 @@ class EmpruntTest extends TestCase
 
     public function testCreateDemandeReservesTheExemplaireAndCreatesPendingLoan(): void
     {
-        $idEmprunt = $this->empruntModel->createDemande(1, 1, 1);
+        $idEmprunt = $this->empruntModel->createDemande(1, 1, 1, 21);
         $emprunt = $this->empruntModel->getEmpruntById($idEmprunt);
 
         self::assertSame(0, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 1')->fetchColumn());
         self::assertNotNull($emprunt);
         self::assertSame('en_attente', $emprunt['statut']);
+        self::assertSame(
+            date('Y-m-d H:i:s', strtotime((string) $emprunt['date_emp'] . ' +21 days')),
+            $emprunt['date_retour_prevue']
+        );
     }
 
     public function testValidateEmpruntReportsWhenThePendingStateChangedBeforeUpdate(): void
@@ -69,7 +73,7 @@ class EmpruntTest extends TestCase
     public function testRenewEmpruntRejectsAnOngoingLoanWithoutAPlannedReturnDate(): void
     {
         $this->creerEmprunt('en_cours');
-        $this->connexion->exec('UPDATE emprunt SET date_retour_prevue = NULL WHERE id = 1');
+        $this->connexion->exec("UPDATE emprunt SET date_retour_prevue = '' WHERE id = 1");
 
         self::assertFalse($this->empruntModel->renewEmprunt(1, 7, 1));
     }
@@ -136,7 +140,7 @@ class EmpruntTest extends TestCase
              CREATE TABLE exemplaire (id INTEGER PRIMARY KEY, id_livre INTEGER, code_inventaire TEXT, etat TEXT, disponible INTEGER);
              CREATE TABLE emprunt (
                  id INTEGER PRIMARY KEY AUTOINCREMENT, id_livre INTEGER, id_utilisateur INTEGER, id_exemplaire INTEGER,
-                 date_emp TEXT, date_retour_prevue TEXT, statut TEXT, nombre_renouvellements INTEGER, penalite REAL,
+                 date_emp TEXT, date_retour_prevue TEXT NOT NULL, statut TEXT, nombre_renouvellements INTEGER, penalite REAL,
                  date_validation TEXT, date_rendu TEXT, date_retour_effective TEXT
              )'
         );
@@ -154,7 +158,7 @@ class EmpruntTest extends TestCase
 
     private function creerEmprunt(string $statut): void
     {
-        $dateRetourPrevue = $statut === 'en_cours' ? date('Y-m-d H:i:s') : null;
+        $dateRetourPrevue = date('Y-m-d H:i:s');
         $requete = $this->connexion->prepare(
             'INSERT INTO emprunt
                 (id_livre, id_utilisateur, id_exemplaire, date_emp, date_retour_prevue, statut,
