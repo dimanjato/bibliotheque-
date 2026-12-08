@@ -10,6 +10,12 @@
 
 <?php renderFlashMessages($flashMessages); ?>
 
+<?php foreach ($alertesEmprunts as $alerteEmprunt): ?>
+    <div class="alert alert-success" role="status">
+        Votre demande pour « <?= escapeView((string) $alerteEmprunt['titres_livres']) ?> » a été validée par un bibliothécaire.
+    </div>
+<?php endforeach; ?>
+
 <?php if ($statutUtilisateur !== 'actif'): ?>
     <div class="alert alert-error">
         Votre compte est <?= escapeView($statutUtilisateur === 'bloque' ? 'bloqué' : 'en attente de validation') ?>.
@@ -58,10 +64,18 @@
                     <?php foreach ($empruntsEnCours as $emprunt): ?>
                         <tr>
                             <td>
-                                <a href="<?= escapeView($baseUrl) ?>catalogue/<?= (int) $emprunt['id_livre'] ?>">
-                                    <?= escapeView((string) $emprunt['titre']) ?>
-                                </a>
-                                <span class="muted"><?= escapeView(getAuteurNomComplet($emprunt)) ?></span>
+                                <ul class="loan-books">
+                                    <?php foreach ($emprunt['livres'] as $livreEmprunte): ?>
+                                        <li>
+                                            <a href="<?= escapeView($baseUrl) ?>catalogue/<?= (int) $livreEmprunte['id_livre'] ?>">
+                                                <?= escapeView((string) $livreEmprunte['titre']) ?>
+                                            </a>
+                                            <?php if ($livreEmprunte['statut_livre'] === 'rendu'): ?>
+                                                <?php renderStatutEmprunt('rendu'); ?>
+                                            <?php endif; ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
                             </td>
                             <td><?php renderStatutEmprunt((string) $emprunt['statut']); ?></td>
                             <td><?= escapeView(formatDateFr($emprunt['date_retour_prevue'] ?? null)) ?></td>
@@ -96,7 +110,13 @@
                 <tbody>
                     <?php foreach ($historique as $emprunt): ?>
                         <tr>
-                            <td><?= escapeView((string) $emprunt['titre']) ?></td>
+                            <td>
+                                <ul class="loan-books">
+                                    <?php foreach ($emprunt['livres'] as $livreEmprunte): ?>
+                                        <li><?= escapeView((string) $livreEmprunte['titre']) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </td>
                             <td><?php renderStatutEmprunt((string) $emprunt['statut']); ?></td>
                             <td><?= escapeView(formatDateFr($emprunt['date_retour_effective'] ?? null)) ?></td>
                             <td><?= escapeView(formatMontant((float) ($emprunt['penalite'] ?? 0))) ?></td>

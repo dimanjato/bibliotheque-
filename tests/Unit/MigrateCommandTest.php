@@ -76,6 +76,35 @@ class MigrateCommandTest extends TestCase
         $this->assertFalse(MigrateCommand::isMysqlMigrationName('foo.sql'));
     }
 
+    public function testResolveMigrationsDirectoryUsesDatabaseFallbackAndPrefersRootDirectory(): void
+    {
+        $projectRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'flight_skeleton_project_' . uniqid('', true);
+        $databaseMigrations = $projectRoot . DIRECTORY_SEPARATOR . 'database'
+            . DIRECTORY_SEPARATOR . 'migrations';
+        mkdir($databaseMigrations, 0775, true);
+
+        try {
+            $this->assertSame(
+                $databaseMigrations,
+                MigrateCommand::resolveMigrationsDirectory($projectRoot)
+            );
+
+            $rootMigrations = $projectRoot . DIRECTORY_SEPARATOR . 'migrations';
+            mkdir($rootMigrations, 0775, true);
+            $this->assertSame(
+                $rootMigrations,
+                MigrateCommand::resolveMigrationsDirectory($projectRoot)
+            );
+        } finally {
+            if (is_dir($projectRoot . DIRECTORY_SEPARATOR . 'migrations')) {
+                rmdir($projectRoot . DIRECTORY_SEPARATOR . 'migrations');
+            }
+            rmdir($databaseMigrations);
+            rmdir($projectRoot . DIRECTORY_SEPARATOR . 'database');
+            rmdir($projectRoot);
+        }
+    }
+
     public function testApplyMigrationsToSqlite(): void
     {
         $config = new Config([

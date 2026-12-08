@@ -59,6 +59,7 @@ $estStaff = $estBibliothecaire || $estAdministrateur;
             <div class="nav-label">Mon espace</div>
             <a class="nav-link <?= $navActive === 'tableau-de-bord' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>utilisateur">⌂ Tableau de bord</a>
             <a class="nav-link <?= $navActive === 'emprunts' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>utilisateur/emprunts">⇄ Mes emprunts</a>
+            <a class="nav-link <?= $navActive === 'panier' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>utilisateur/panier">🛒 Panier (<?= (int) $nombreLivresPanier ?>)</a>
             <a class="nav-link <?= $navActive === 'favoris' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>utilisateur/favoris">★ Mes favoris</a>
             <a class="nav-link <?= $navActive === 'profil' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>utilisateur/profil">⚙ Mon profil</a>
         <?php endif; ?>

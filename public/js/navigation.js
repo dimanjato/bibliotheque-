@@ -55,4 +55,24 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     }
+
+    document.querySelectorAll('[data-reglement-form]').forEach(function (formulaire) {
+        var modalReglement = formulaire.querySelector('dialog');
+        var boutonOuvrir = formulaire.querySelector('[data-open-reglement]');
+        var boutonFermer = formulaire.querySelector('[data-close-reglement]');
+
+        if (!modalReglement || !boutonOuvrir || typeof modalReglement.showModal !== 'function') {
+            return;
+        }
+
+        boutonOuvrir.addEventListener('click', function () {
+            modalReglement.showModal();
+        });
+
+        if (boutonFermer) {
+            boutonFermer.addEventListener('click', function () {
+                modalReglement.close();
+            });
+        }
+    });
 });

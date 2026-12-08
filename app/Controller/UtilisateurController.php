@@ -45,6 +45,7 @@ class UtilisateurController extends BaseController
             'historique' => array_slice($historique, 0, 5),
             'nombreFavoris' => $this->getFavoriModel()->countFavorisByUtilisateur($idUtilisateur),
             'totalPenalites' => $empruntModel->getTotalPenalitesByUtilisateur($idUtilisateur),
+            'alertesEmprunts' => $empruntModel->getAndMarkValidationNotifications($idUtilisateur),
         ]);
     }
 }

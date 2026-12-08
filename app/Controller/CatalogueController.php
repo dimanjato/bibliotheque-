@@ -47,6 +47,7 @@ class CatalogueController extends BaseController
             'pagination' => $pagination,
             'genres' => $this->getGenreModel()->getAll(),
             'auteurs' => $this->getAuteurModel()->getAll(),
+            'idsPanier' => $this->getIdsPanier(),
         ]);
     }
 
@@ -95,7 +96,18 @@ class CatalogueController extends BaseController
             'estFavori' => $estFavori,
             'aDejaEmprunte' => $aDejaEmprunte,
             'peutEmprunter' => $estConnecte && $compteActif && $nombreDisponibles > 0 && !$aDejaEmprunte,
+            'estDansPanier' => in_array($idLivre, $this->getIdsPanier(), true),
             'nombreDisponibles' => $nombreDisponibles,
         ]);
+    }
+
+    /**
+     * @return array<int,int>
+     */
+    private function getIdsPanier(): array
+    {
+        $idsPanier = $this->session->get('panier_emprunt', []);
+
+        return is_array($idsPanier) ? array_values(array_map('intval', $idsPanier)) : [];
     }
 }

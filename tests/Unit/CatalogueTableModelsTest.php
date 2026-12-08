@@ -32,6 +32,10 @@ class CatalogueTableModelsTest extends TestCase
                  etat TEXT, disponible INTEGER, cree_le TEXT
              );
              CREATE TABLE emprunt (id INTEGER PRIMARY KEY AUTOINCREMENT, id_exemplaire INTEGER, id_livre INTEGER);
+             CREATE TABLE emprunt_livre (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT, id_emprunt INTEGER, id_livre INTEGER,
+                 id_exemplaire INTEGER, statut TEXT
+             );
              CREATE TABLE role (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL UNIQUE);
              CREATE TABLE utilisateur (id INTEGER PRIMARY KEY AUTOINCREMENT, id_role INTEGER);
              CREATE TABLE auth_token (
@@ -70,6 +74,19 @@ class CatalogueTableModelsTest extends TestCase
         self::assertSame(0, $exemplaires->countAvailable());
         self::assertTrue($exemplaires->markReturned(1, 'bon_etat'));
         self::assertSame(1, $exemplaires->countAvailable());
+    }
+
+    public function testExemplaireModelCountsPendingReservationsSeparatelyFromCurrentLoans(): void
+    {
+        $this->db->exec(
+            "INSERT INTO emprunt_livre (id_emprunt, id_livre, id_exemplaire, statut)
+             VALUES (1, 1, 1, 'en_attente'), (2, 1, 1, 'en_cours')"
+        );
+
+        self::assertSame(
+            ['reserves' => 1, 'en_cours' => 1],
+            (new Exemplaire($this->db))->getReservationStatsByLivre(1)
+        );
     }
 
     public function testRoleAndAuthTokenModelsKeepOperationsOutOfUtilisateur(): void

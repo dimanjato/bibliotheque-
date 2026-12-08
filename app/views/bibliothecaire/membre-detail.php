@@ -81,7 +81,13 @@
                 <tbody>
                     <?php foreach ($emprunts as $emprunt): ?>
                         <tr>
-                            <td><?= escapeView((string) $emprunt['titre']) ?></td>
+                            <td>
+                                <ul class="loan-books">
+                                    <?php foreach ($emprunt['livres'] as $livreEmprunte): ?>
+                                        <li><?= escapeView((string) $livreEmprunte['titre']) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </td>
                             <td><?php renderStatutEmprunt((string) $emprunt['statut']); ?></td>
                             <td><?= escapeView(formatDateFr($emprunt['date_emp'] ?? null)) ?></td>
                             <td><?= escapeView(formatDateFr($emprunt['date_retour_prevue'] ?? null)) ?></td>

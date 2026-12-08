@@ -10,6 +10,12 @@
 
 <?php renderFlashMessages($flashMessages); ?>
 
+<?php if ($prolongationsNonLues > 0): ?>
+    <div class="alert alert-success" role="status">
+        <?= (int) $prolongationsNonLues ?> prolongation(s) effectuée(s) nécessitent votre attention.
+    </div>
+<?php endif; ?>
+
 <section class="panel">
     <form method="get" action="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts" class="filters">
         <input type="hidden" name="perPage" value="<?= (int) $pagination['perPage'] ?>">
@@ -45,10 +51,10 @@
             <table class="table">
                 <thead>
                     <tr>
+                        <th>Emprunt</th>
                         <th>Membre</th>
-                        <th>Livre</th>
-                        <th>Exemplaire</th>
-                        <th>Dates</th>
+                        <th>Livres empruntés</th>
+                        <th>Retour prévu</th>
                         <th>Statut</th>
                         <th>Actions</th>
                     </tr>
@@ -62,17 +68,25 @@
                         ?>
                         <tr>
                             <td>
+                                <a class="btn ghost small" href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts/<?= (int) $emprunt['id'] ?>">
+                                    #<?= (int) $emprunt['id'] ?>
+                                </a>
+                            </td>
+                            <td>
                                 <a href="<?= escapeView($baseUrl) ?>bibliothecaire/membres/<?= (int) $emprunt['id_utilisateur'] ?>">
                                     <?= escapeView((string) $emprunt['utilisateur_nom']) ?>
                                 </a>
                                 <span class="muted"><?= escapeView((string) $emprunt['utilisateur_email']) ?></span>
                             </td>
-                            <td><?= escapeView((string) $emprunt['titre']) ?></td>
-                            <td><?= escapeView((string) ($emprunt['code_inventaire'] ?? '—')) ?></td>
                             <td>
-                                <span class="muted">Emprunt : <?= escapeView(formatDateFr($emprunt['date_emp'] ?? null)) ?></span><br>
-                                Retour : <?= escapeView(formatDateFr($emprunt['date_retour_prevue'] ?? null)) ?>
+                                <a href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts/<?= (int) $emprunt['id'] ?>">
+                                    <?= count($emprunt['livres']) ?> livre(s)
+                                </a>
+                                <?php if ((int) $emprunt['prolongations_non_lues'] > 0): ?>
+                                    <span class="pill orange"><?= (int) $emprunt['prolongations_non_lues'] ?> prolongation(s) à voir</span>
+                                <?php endif; ?>
                             </td>
+                            <td><?= escapeView(formatDateFr($emprunt['date_retour_prevue'] ?? null)) ?></td>
                             <td>
                                 <?php renderStatutEmprunt((string) $emprunt['statut']); ?>
                                 <?php if ($estEnRetard): ?>
@@ -92,17 +106,6 @@
                                             <button class="btn ghost small" type="submit">Annuler</button>
                                         </form>
                                     <?php elseif ($emprunt['statut'] === 'en_cours'): ?>
-                                        <form method="post" action="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts/<?= (int) $emprunt['id'] ?>/retour" class="inline-form">
-                                            <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">
-                                            <select name="etatExemplaire" required>
-                                                <?php foreach ($etatsExemplaire as $etat): ?>
-                                                    <option value="<?= escapeView($etat) ?>" <?= ($emprunt['exemplaire_etat'] ?? '') === $etat ? 'selected' : '' ?>>
-                                                        <?= escapeView(getLibelleEtatExemplaire($etat)) ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                            <button class="btn small" type="submit">Retour</button>
-                                        </form>
                                         <form method="post" action="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts/<?= (int) $emprunt['id'] ?>/annuler"
                                               onsubmit="return confirm('Annuler cet emprunt ?');">
                                             <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">

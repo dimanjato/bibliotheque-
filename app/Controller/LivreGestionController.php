@@ -108,7 +108,7 @@ class LivreGestionController extends BaseController
             throw $exception;
         }
 
-        $this->session->setFlash('success', 'Livre ajoute. Vous pouvez maintenant ajouter des exemplaires.');
+        $this->session->setFlash('success', 'Livre ajoute avec un exemplaire disponible. Vous pouvez en ajouter d’autres.');
         $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
     }
 

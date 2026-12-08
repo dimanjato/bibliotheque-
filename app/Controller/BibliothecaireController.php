@@ -25,6 +25,7 @@ class BibliothecaireController extends BaseController
             'empruntsEnAttente' => $empruntModel->countEmpruntsByStatut('en_attente'),
             'empruntsEnCours' => $empruntModel->countEmpruntsByStatut('en_cours'),
             'empruntsEnRetard' => $empruntModel->countEmpruntsEnRetard(),
+            'prolongationsNonLues' => $empruntModel->countProlongationsNonLues(),
             'membresEnAttente' => $utilisateurModel->countUtilisateurs('en_attente'),
             'derniersEmprunts' => array_slice($empruntModel->getAllEmprunts(), 0, 6),
         ]);

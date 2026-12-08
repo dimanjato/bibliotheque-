@@ -17,7 +17,7 @@ $actionFormulaire = $estModification
 <div class="page-head">
     <div>
         <h1><?= $estModification ? 'Modifier un livre' : 'Ajouter un livre' ?></h1>
-        <p class="sub"><?= $estModification ? 'Mettez à jour la fiche et gérez les exemplaires.' : 'Créez la fiche bibliographique, puis ajoutez les exemplaires physiques.' ?></p>
+        <p class="sub"><?= $estModification ? 'Mettez à jour la fiche et gérez les exemplaires.' : 'Créez la fiche bibliographique avec un premier exemplaire disponible.' ?></p>
     </div>
     <a class="btn ghost" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres">← Retour à la liste</a>
 </div>

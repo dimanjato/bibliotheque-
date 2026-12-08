@@ -10,6 +10,13 @@
 
 <?php renderFlashMessages($flashMessages); ?>
 
+<?php if ($prolongationsNonLues > 0): ?>
+    <div class="alert alert-success" role="status">
+        <?= (int) $prolongationsNonLues ?> prolongation(s) effectuée(s) nécessitent votre attention.
+        <a href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts">Consulter les emprunts</a>
+    </div>
+<?php endif; ?>
+
 <div class="stats-grid">
     <article class="stat-card">
         <span class="stat-value"><?= (int) $nombreLivres ?></span>
@@ -55,7 +62,7 @@
                 <thead>
                     <tr>
                         <th>Membre</th>
-                        <th>Livre</th>
+                        <th>Livres</th>
                         <th>Statut</th>
                         <th>Échéance</th>
                     </tr>
@@ -63,8 +70,19 @@
                 <tbody>
                     <?php foreach ($derniersEmprunts as $emprunt): ?>
                         <tr>
-                            <td><?= escapeView((string) $emprunt['utilisateur_nom']) ?></td>
-                            <td><?= escapeView((string) $emprunt['titre']) ?></td>
+                            <td>
+                                <a href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts/<?= (int) $emprunt['id'] ?>">
+                                    <?= escapeView((string) $emprunt['utilisateur_nom']) ?>
+                                </a>
+                            </td>
+                            <td>
+                                <a href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts/<?= (int) $emprunt['id'] ?>">
+                                    <?= count($emprunt['livres']) ?> livre(s) emprunté(s)
+                                </a>
+                                <?php if ((int) $emprunt['prolongations_non_lues'] > 0): ?>
+                                    <span class="pill orange"><?= (int) $emprunt['prolongations_non_lues'] ?> prolongation(s) à voir</span>
+                                <?php endif; ?>
+                            </td>
                             <td><?php renderStatutEmprunt((string) $emprunt['statut']); ?></td>
                             <td><?= escapeView(formatDateFr($emprunt['date_retour_prevue'] ?? null)) ?></td>
                         </tr>

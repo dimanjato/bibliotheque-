@@ -24,10 +24,14 @@
         </div>
 
         <div>
-            <?php if ((int) ($livre['est_emprunte'] ?? 0) === 1): ?>
+            <?php if (($livre['statut_disponibilite'] ?? '') === 'reserve'): ?>
+                <span class="pill orange">Réservé</span>
+            <?php elseif (($livre['statut_disponibilite'] ?? '') === 'emprunte'): ?>
                 <span class="pill orange">Emprunté</span>
-            <?php else: ?>
+            <?php elseif (($livre['statut_disponibilite'] ?? '') === 'disponible'): ?>
                 <span class="pill green">Disponible</span>
+            <?php else: ?>
+                <span class="pill gray">Indisponible</span>
             <?php endif; ?>
 
             <h2 class="detail-title"><?= escapeView((string) $livre['titre']) ?></h2>
@@ -54,15 +58,22 @@
                 <?php elseif ($aDejaEmprunte): ?>
                     <div class="notice">Vous avez déjà une demande ou un emprunt en cours pour ce livre.</div>
                     <a class="btn ghost" href="<?= escapeView($baseUrl) ?>utilisateur/emprunts">Voir mes emprunts</a>
+                <?php elseif ($estDansPanier): ?>
+                    <div class="notice">Ce livre est dans votre panier d’emprunt.</div>
+                    <a class="btn ghost" href="<?= escapeView($baseUrl) ?>utilisateur/panier">Voir mon panier</a>
                 <?php elseif ($peutEmprunter): ?>
-                    <form method="post" action="<?= escapeView($baseUrl) ?>utilisateur/emprunts" class="detail-action">
+                    <form method="post" action="<?= escapeView($baseUrl) ?>utilisateur/panier/ajouter" class="detail-action">
                         <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">
                         <input type="hidden" name="idLivre" value="<?= (int) $livre['id'] ?>">
-                        <button class="btn" type="submit">Demander cet emprunt</button>
+                        <button class="btn" type="submit">Ajouter au panier d’emprunt</button>
                     </form>
-                    <div class="notice">La demande devra être validée par un bibliothécaire.</div>
+                    <a class="btn ghost" href="<?= escapeView($baseUrl) ?>utilisateur/panier">Voir mon panier</a>
                 <?php else: ?>
-                    <div class="notice">Aucun exemplaire n'est disponible pour le moment.</div>
+                    <div class="notice">
+                        <?= ($livre['statut_disponibilite'] ?? '') === 'reserve'
+                            ? 'Les exemplaires sont réservés en attente de validation.'
+                            : 'Aucun exemplaire n’est disponible pour le moment.' ?>
+                    </div>
                 <?php endif; ?>
 
                 <form method="post"

@@ -218,6 +218,8 @@ abstract class BaseController
         $donnees['nomUtilisateur'] = $this->session->getConnectedUtilisateurName();
         $donnees['roleUtilisateur'] = $this->session->getConnectedUtilisateurRoleName();
         $donnees['statutUtilisateur'] = $this->session->getConnectedUtilisateurStatut();
+        $idsPanier = $this->session->get('panier_emprunt', []);
+        $donnees['nombreLivresPanier'] = is_array($idsPanier) ? count($idsPanier) : 0;
 
         $this->app->render($template, $donnees);
     }

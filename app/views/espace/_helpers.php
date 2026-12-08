@@ -30,6 +30,7 @@ if (!function_exists('renderStatutEmprunt')) {
         $libelles = [
             'en_attente' => ['En attente', 'orange'],
             'en_cours' => ['En cours', 'blue'],
+            'reserve' => ['Réservé', 'orange'],
             'rendu' => ['Rendu', 'green'],
             'annule' => ['Annulé', 'gray'],
         ];

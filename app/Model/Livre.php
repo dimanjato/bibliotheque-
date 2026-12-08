@@ -6,6 +6,7 @@ namespace App\Model;
 
 use InvalidArgumentException;
 use PDO;
+use RuntimeException;
 use Throwable;
 
 class Livre
@@ -88,15 +89,32 @@ class Livre
         $rayon
     ): int {
         $this->validerAnneePublication($anneePublication);
-        $idRayon = $this->getRayonModel()->getOrCreateId($rayon);
-        $this->execute(
-            'INSERT INTO livre
-                (titre, id_auteur, annee_pub, id_genre, id_editeur, resume, couverture, rayon, id_rayon)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$titre, $idAuteur, $anneePublication, $idGenre, $idEditeur, $resume, $couverture, $rayon, $idRayon]
-        );
+        $this->db->beginTransaction();
 
-        return (int) $this->db->lastInsertId();
+        try {
+            $idRayon = $this->getRayonModel()->getOrCreateId($rayon);
+            $this->execute(
+                'INSERT INTO livre
+                    (titre, id_auteur, annee_pub, id_genre, id_editeur, resume, couverture, rayon, id_rayon)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$titre, $idAuteur, $anneePublication, $idGenre, $idEditeur, $resume, $couverture, $rayon, $idRayon]
+            );
+            $idLivre = (int) $this->db->lastInsertId();
+
+            if (!$this->getExemplaireModel()->createInitialForLivre($idLivre)) {
+                throw new RuntimeException('Impossible de creer l’exemplaire initial du livre.');
+            }
+
+            $this->db->commit();
+
+            return $idLivre;
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
     public function updateLivre(
@@ -184,12 +202,13 @@ class Livre
     private function enrichirLivre($livre): array
     {
         $exemplaires = $this->getExemplaireModel()->getByLivre((int) $livre['id']);
-        $stats = $this->calculerStatsExemplaires($exemplaires);
+        $reservations = $this->getExemplaireModel()->getReservationStatsByLivre((int) $livre['id']);
+        $stats = $this->calculerStatsExemplaires($exemplaires, $reservations);
 
         return $livre + $stats;
     }
 
-    private function calculerStatsExemplaires($exemplaires): array
+    private function calculerStatsExemplaires($exemplaires, $reservations): array
     {
         $disponibles = 0;
         $etats = [
@@ -210,15 +229,28 @@ class Livre
             }
         }
 
+        $nombreDisponibles = $disponibles;
+        $nombreReserves = $reservations['reserves'];
+        $nombreEmpruntes = $reservations['en_cours'];
+        $estReserve = $nombreDisponibles === 0 && $nombreReserves > 0;
+        $estEmprunte = $nombreDisponibles === 0 && !$estReserve && $nombreEmpruntes > 0;
+        $statutDisponibilite = $nombreDisponibles > 0
+            ? 'disponible'
+            : ($estReserve ? 'reserve' : ($estEmprunte ? 'emprunte' : 'indisponible'));
+
         return [
             'nombre_exemplaires' => count($exemplaires),
-            'nombre_exemplaires_disponibles' => $disponibles,
+            'nombre_exemplaires_disponibles' => $nombreDisponibles,
+            'nombre_exemplaires_reserves' => $nombreReserves,
+            'nombre_exemplaires_empruntes' => $nombreEmpruntes,
             'nombre_neuf' => $etats['neuf'],
             'nombre_bon_etat' => $etats['bon_etat'],
             'nombre_abime' => $etats['abime'],
             'nombre_perdu' => $etats['perdu'],
             'nombre_en_reparation' => $etats['en_reparation'],
-            'est_emprunte' => $disponibles > 0 ? 0 : 1,
+            'est_reserve' => $estReserve ? 1 : 0,
+            'est_emprunte' => $estEmprunte ? 1 : 0,
+            'statut_disponibilite' => $statutDisponibilite,
         ];
     }
 

@@ -30,28 +30,88 @@ class EmpruntTest extends TestCase
         $this->connexion->exec('UPDATE exemplaire SET disponible = 0 WHERE id = 1');
 
         try {
-            $this->empruntModel->createDemande(1, 1, 1, 14);
+            $this->empruntModel->createDemande([['id_livre' => 1, 'id_exemplaire' => 1]], 1, 14);
             self::fail('Une demande ne doit pas prendre un exemplaire indisponible.');
         } catch (RuntimeException $exception) {
-            self::assertSame('Aucun exemplaire disponible pour cette demande.', $exception->getMessage());
+            self::assertSame('Un exemplaire sélectionné n’est plus disponible.', $exception->getMessage());
         }
 
         self::assertSame(0, (int) $this->connexion->query('SELECT COUNT(*) FROM emprunt')->fetchColumn());
         self::assertSame(0, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 1')->fetchColumn());
     }
 
-    public function testCreateDemandeReservesTheExemplaireAndCreatesPendingLoan(): void
+    public function testCreateDemandeReservesSeveralCopiesInOnePendingLoan(): void
     {
-        $idEmprunt = $this->empruntModel->createDemande(1, 1, 1, 21);
+        $idEmprunt = $this->empruntModel->createDemande([
+            ['id_livre' => 1, 'id_exemplaire' => 1],
+            ['id_livre' => 2, 'id_exemplaire' => 2],
+        ], 1, 21);
         $emprunt = $this->empruntModel->getEmpruntById($idEmprunt);
 
         self::assertSame(0, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 1')->fetchColumn());
+        self::assertSame(0, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 2')->fetchColumn());
         self::assertNotNull($emprunt);
         self::assertSame('en_attente', $emprunt['statut']);
+        self::assertCount(2, $emprunt['livres']);
+        self::assertSame(2, $this->empruntModel->countOpenEmpruntsByUtilisateur(1));
         self::assertSame(
             date('Y-m-d H:i:s', strtotime((string) $emprunt['date_emp'] . ' +21 days')),
             $emprunt['date_retour_prevue']
         );
+    }
+
+    public function testGroupedRequestRollsBackAllReservationsIfOneCopyIsUnavailable(): void
+    {
+        $this->connexion->exec('UPDATE exemplaire SET disponible = 0 WHERE id = 2');
+
+        try {
+            $this->empruntModel->createDemande([
+                ['id_livre' => 1, 'id_exemplaire' => 1],
+                ['id_livre' => 2, 'id_exemplaire' => 2],
+            ], 1, 14);
+            self::fail('La demande groupée doit échouer si un exemplaire est déjà indisponible.');
+        } catch (RuntimeException $exception) {
+            self::assertSame('Un exemplaire sélectionné n’est plus disponible.', $exception->getMessage());
+        }
+
+        self::assertSame(1, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 1')->fetchColumn());
+        self::assertSame(0, (int) $this->connexion->query('SELECT COUNT(*) FROM emprunt')->fetchColumn());
+        self::assertSame(0, (int) $this->connexion->query('SELECT COUNT(*) FROM emprunt_livre')->fetchColumn());
+    }
+
+    public function testValidatingLoanMarksItsPersistentUserAlertUnread(): void
+    {
+        $this->creerEmprunt('en_attente');
+
+        self::assertTrue($this->empruntModel->validateEmprunt(1, 14));
+        self::assertSame('en_cours', $this->getStatutEmprunt());
+        self::assertSame(0, (int) $this->connexion->query('SELECT validation_non_lue FROM emprunt WHERE id = 1')->fetchColumn());
+        self::assertSame('en_cours', $this->connexion->query('SELECT statut FROM emprunt_livre WHERE id = 1')->fetchColumn());
+
+        $notifications = $this->empruntModel->getAndMarkValidationNotifications(1);
+        self::assertCount(1, $notifications);
+        self::assertSame('Livre test', $notifications[0]['titres_livres']);
+        self::assertSame(1, (int) $this->connexion->query('SELECT validation_non_lue FROM emprunt WHERE id = 1')->fetchColumn());
+        self::assertSame([], $this->empruntModel->getAndMarkValidationNotifications(1));
+    }
+
+    public function testBooksInGroupedLoanCanBeReturnedSeparately(): void
+    {
+        $idEmprunt = $this->empruntModel->createDemande([
+            ['id_livre' => 1, 'id_exemplaire' => 1],
+            ['id_livre' => 2, 'id_exemplaire' => 2],
+        ], 1, 14);
+        self::assertTrue($this->empruntModel->validateEmprunt($idEmprunt, 14));
+        $emprunt = $this->empruntModel->getEmpruntById($idEmprunt);
+
+        self::assertTrue($this->empruntModel->returnEmprunt($idEmprunt, $emprunt['livres'][0]['id_emprunt_livre'], 'bon_etat', 0.20));
+        self::assertSame('en_cours', $this->getStatutEmprunt());
+        self::assertSame(1, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 1')->fetchColumn());
+        self::assertSame(0, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 2')->fetchColumn());
+
+        self::assertTrue($this->empruntModel->returnEmprunt($idEmprunt, $emprunt['livres'][1]['id_emprunt_livre'], 'bon_etat', 0.20));
+        self::assertSame('rendu', $this->getStatutEmprunt());
+        self::assertSame(1, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 2')->fetchColumn());
     }
 
     public function testValidateEmpruntReportsWhenThePendingStateChangedBeforeUpdate(): void
@@ -91,6 +151,17 @@ class EmpruntTest extends TestCase
             $this->connexion->query('SELECT date_retour_prevue FROM emprunt WHERE id = 1')->fetchColumn()
         );
         self::assertSame(1, (int) $this->connexion->query('SELECT nombre_renouvellements FROM emprunt WHERE id = 1')->fetchColumn());
+        self::assertSame(1, $this->empruntModel->countProlongationsNonLues());
+
+        $prolongations = $this->empruntModel->getProlongationsByEmprunt(1);
+        self::assertCount(1, $prolongations);
+        self::assertSame($dateRetourPrevue, $prolongations[0]['ancienne_date_retour_prevue']);
+        self::assertSame(
+            date('Y-m-d H:i:s', strtotime($dateRetourPrevue . ' +7 days')),
+            $prolongations[0]['nouvelle_date_retour_prevue']
+        );
+        self::assertTrue($this->empruntModel->marquerProlongationsCommeLues(1, [(int) $prolongations[0]['id']]));
+        self::assertSame(0, $this->empruntModel->countProlongationsNonLues());
     }
 
     public function testReturnEmpruntDoesNotChangeExemplaireWhenLoanStateChanged(): void
@@ -106,7 +177,7 @@ class EmpruntTest extends TestCase
              END"
         );
 
-        self::assertFalse($this->empruntModel->returnEmprunt(1, 'abime', 0.20));
+        self::assertFalse($this->empruntModel->returnEmprunt(1, 1, 'abime', 0.20));
         self::assertSame('en_cours', $this->getStatutEmprunt());
         self::assertSame('bon_etat', $this->connexion->query('SELECT etat FROM exemplaire WHERE id = 1')->fetchColumn());
         self::assertSame(0, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 1')->fetchColumn());
@@ -141,7 +212,19 @@ class EmpruntTest extends TestCase
              CREATE TABLE emprunt (
                  id INTEGER PRIMARY KEY AUTOINCREMENT, id_livre INTEGER, id_utilisateur INTEGER, id_exemplaire INTEGER,
                  date_emp TEXT, date_retour_prevue TEXT NOT NULL, statut TEXT, nombre_renouvellements INTEGER, penalite REAL,
-                 date_validation TEXT, date_rendu TEXT, date_retour_effective TEXT
+                 date_validation TEXT, date_rendu TEXT, date_retour_effective TEXT,
+                 validation_non_lue INTEGER NOT NULL DEFAULT 1
+             );
+             CREATE TABLE emprunt_livre (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT, id_emprunt INTEGER, id_livre INTEGER,
+                 id_exemplaire INTEGER, statut TEXT, date_retour_effective TEXT,
+                 penalite REAL DEFAULT 0, etat_retour TEXT
+             );
+             CREATE TABLE emprunt_prolongation (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT, id_emprunt INTEGER,
+                 date_prolongation TEXT, ancienne_date_retour_prevue TEXT,
+                 nouvelle_date_retour_prevue TEXT, nombre_renouvellement INTEGER,
+                 notification_lue INTEGER DEFAULT 0
              )'
         );
 
@@ -150,9 +233,11 @@ class EmpruntTest extends TestCase
              INSERT INTO genre (id, nom) VALUES (1, 'Roman');
              INSERT INTO livre (id, titre, couverture, rayon, id_auteur, id_genre)
                  VALUES (1, 'Livre test', '', 'A1', 1, 1);
+             INSERT INTO livre (id, titre, couverture, rayon, id_auteur, id_genre)
+                 VALUES (2, 'Livre test 2', '', 'A1', 1, 1);
              INSERT INTO utilisateur (id, nom, email) VALUES (1, 'Lecteur test', 'lecteur@test.local');
              INSERT INTO exemplaire (id, id_livre, code_inventaire, etat, disponible)
-                 VALUES (1, 1, 'INV-001', 'bon_etat', 1)"
+                 VALUES (1, 1, 'INV-001', 'bon_etat', 1), (2, 2, 'INV-002', 'bon_etat', 1)"
         );
     }
 
@@ -166,6 +251,10 @@ class EmpruntTest extends TestCase
              VALUES (1, 1, 1, ?, ?, ?, 0, 0)'
         );
         $requete->execute([date('Y-m-d H:i:s'), $dateRetourPrevue, $statut]);
+        $idEmprunt = (int) $this->connexion->lastInsertId();
+        $this->connexion->prepare(
+            'INSERT INTO emprunt_livre (id_emprunt, id_livre, id_exemplaire, statut) VALUES (?, 1, 1, ?)'
+        )->execute([$idEmprunt, $statut]);
     }
 
     private function getStatutEmprunt(): string

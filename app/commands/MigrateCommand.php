@@ -12,7 +12,7 @@ use flight\database\SimplePdo;
 use PDOException;
 
 /**
- * Apply pending SQL migrations from migrations/.
+ * Apply pending SQL migrations from migrations/ or database/migrations/.
  *
  * Usage: php runway migrate
  *
@@ -32,7 +32,7 @@ class MigrateCommand extends AbstractBaseCommand
      */
     public function __construct(array $config)
     {
-        parent::__construct('migrate', 'Apply pending SQL migrations from migrations/', $config);
+        parent::__construct('migrate', 'Apply pending SQL migrations', $config);
     }
 
     public function execute(): void
@@ -53,9 +53,9 @@ class MigrateCommand extends AbstractBaseCommand
             return;
         }
 
-        $migrationsDir = $projectRoot . DIRECTORY_SEPARATOR . 'migrations';
-        if (!is_dir($migrationsDir)) {
-            $io->error('migrations/ directory not found.', true);
+        $migrationsDir = self::resolveMigrationsDirectory($projectRoot);
+        if ($migrationsDir === null) {
+            $io->error('Neither migrations/ nor database/migrations/ directory was found.', true);
             return;
         }
 
@@ -134,6 +134,19 @@ class MigrateCommand extends AbstractBaseCommand
 
         sort($files, SORT_STRING);
         return $files;
+    }
+
+    public static function resolveMigrationsDirectory(string $projectRoot): ?string
+    {
+        $rootMigrations = $projectRoot . DIRECTORY_SEPARATOR . 'migrations';
+        if (is_dir($rootMigrations)) {
+            return $rootMigrations;
+        }
+
+        $databaseMigrations = $projectRoot . DIRECTORY_SEPARATOR . 'database'
+            . DIRECTORY_SEPARATOR . 'migrations';
+
+        return is_dir($databaseMigrations) ? $databaseMigrations : null;
     }
 
     public static function isMysqlMigrationName(string $basename): bool

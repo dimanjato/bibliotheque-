@@ -71,6 +71,9 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
 
         $router->get('/emprunts', [EmpruntUtilisateurController::class, 'index']);
         $router->post('/emprunts', [EmpruntUtilisateurController::class, 'create']);
+        $router->get('/panier', [EmpruntUtilisateurController::class, 'panier']);
+        $router->post('/panier/ajouter', [EmpruntUtilisateurController::class, 'ajouterAuPanier']);
+        $router->post('/panier/retirer', [EmpruntUtilisateurController::class, 'retirerDuPanier']);
         $router->post('/emprunts/@idEmprunt:[0-9]+/prolonger', [EmpruntUtilisateurController::class, 'renew']);
         $router->post('/emprunts/@idEmprunt:[0-9]+/annuler', [EmpruntUtilisateurController::class, 'cancel']);
 
@@ -94,8 +97,9 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
         $router->post('/editeurs', [EditeurController::class, 'create']);
 
         $router->get('/emprunts', [EmpruntGestionController::class, 'index']);
+        $router->get('/emprunts/@idEmprunt:[0-9]+', [EmpruntGestionController::class, 'show']);
         $router->post('/emprunts/@idEmprunt:[0-9]+/valider', [EmpruntGestionController::class, 'validate']);
-        $router->post('/emprunts/@idEmprunt:[0-9]+/retour', [EmpruntGestionController::class, 'returnBook']);
+        $router->post('/emprunts/@idEmprunt:[0-9]+/livres/@idEmpruntLivre:[0-9]+/retour', [EmpruntGestionController::class, 'returnBook']);
         $router->post('/emprunts/@idEmprunt:[0-9]+/annuler', [EmpruntGestionController::class, 'cancel']);
 
         $router->get('/membres', [MembreGestionController::class, 'index']);

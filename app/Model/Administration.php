@@ -81,12 +81,12 @@ class Administration
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT l.id, l.titre, a.nom AS auteur_nom, a.prenom AS auteur_prenom,
-                    COUNT(em.id) AS nombre_emprunts
+                   COUNT(el.id) AS nombre_emprunts
              FROM livre l
              INNER JOIN auteur a ON a.id = l.id_auteur
-             LEFT JOIN emprunt em ON em.id_livre = l.id AND em.statut <> 'annule'
+            LEFT JOIN emprunt_livre el ON el.id_livre = l.id AND el.statut <> 'annule'
              GROUP BY l.id, l.titre, a.nom, a.prenom
-             HAVING COUNT(em.id) > 0
+            HAVING COUNT(el.id) > 0
              ORDER BY nombre_emprunts DESC, l.titre ASC
              LIMIT ?"
         );

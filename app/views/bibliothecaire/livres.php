@@ -95,8 +95,21 @@
                             <td><?= escapeView((string) ($livre['rayon'] ?? '—')) ?></td>
                             <td><?= (int) $livre['nombre_exemplaires'] ?></td>
                             <td>
-                                <span class="pill <?= (int) $livre['nombre_exemplaires_disponibles'] > 0 ? 'green' : 'orange' ?>">
-                                    <?= (int) $livre['nombre_exemplaires_disponibles'] ?>
+                                <?php
+                                $statutDisponibilite = $livre['statut_disponibilite'];
+                                $libelleDisponibilite = [
+                                    'disponible' => 'Disponible',
+                                    'reserve' => 'Réservé',
+                                    'emprunte' => 'Emprunté',
+                                    'indisponible' => 'Indisponible',
+                                ][$statutDisponibilite] ?? 'Indisponible';
+                                $couleurDisponibilite = $statutDisponibilite === 'disponible'
+                                    ? 'green'
+                                    : ($statutDisponibilite === 'indisponible' ? 'gray' : 'orange');
+                                ?>
+                                <span class="pill <?= escapeView($couleurDisponibilite) ?>">
+                                    <?= escapeView($libelleDisponibilite) ?>
+                                    (<?= (int) $livre['nombre_exemplaires_disponibles'] ?> disponible(s))
                                 </span>
                             </td>
                             <td>

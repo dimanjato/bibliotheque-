@@ -166,7 +166,7 @@ Full env→config map: **`AGENTS.md`**.
 | `composer test` | PHPUnit |
 | `composer analyse` | PHPStan level 8 |
 | `composer check` | PHPUnit + PHPStan |
-| `php runway migrate` | Apply migrations for active driver (`.sql` / `.mysql.sql`) |
+| `php runway migrate` | Apply pending migrations from `migrations/` or, if absent, `database/migrations/` |
 | `php runway --help` | List CLI commands |
 | `php runway config:get` / `config:set` | File config helpers |
 
@@ -254,7 +254,7 @@ Hand-written and AI-generated code should look the same: one controller style, o
 1. Add a route in `app/config/routes.php`
 2. Add `app/Controller/YourController.php` (constructor injection)
 3. Add a Twig template under `app/views/` **or** return JSON from the controller
-4. For DB: SQL file in `migrations/` (`.sql` for SQLite, `.mysql.sql` for MySQL), `php runway migrate`, model in `app/Model/`, inject `SimplePdo`
+4. For DB: SQL file in `migrations/` or `database/migrations/` (`.sql` for SQLite, `.mysql.sql` for MySQL), `php runway migrate`, model in `app/Model/`, inject `SimplePdo`
 5. After code changes: add/update tests, then run `composer check` (PHPUnit + PHPStan level 8)
 
 ---
