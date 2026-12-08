@@ -30,8 +30,8 @@ class CatalogueController extends BaseController
             'idAuteur' => $idAuteur,
             'disponibilite' => $disponibilite,
             'livres' => $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite),
-            'genres' => $livreModel->getGenres(),
-            'auteurs' => $livreModel->getAuteurs(),
+            'genres' => $this->getGenreModel()->getAll(),
+            'auteurs' => $this->getAuteurModel()->getAll(),
         ]);
     }
 

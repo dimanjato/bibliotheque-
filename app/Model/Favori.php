@@ -87,4 +87,11 @@ class Favori
 
         return (int) $requetePreparee->fetchColumn();
     }
+
+    public function deleteByLivre($idLivre): bool
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare('DELETE FROM favori WHERE id_livre = ?');
+
+        return $requetePreparee->execute([$idLivre]);
+    }
 }

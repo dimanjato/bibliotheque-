@@ -105,20 +105,14 @@ class Emprunt
         return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * @return array<string,mixed>|null
-     */
-    public function getAvailableExemplaire($idLivre): ?array
+    public function hasEmpruntsByLivre($idLivre): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
-            "SELECT * FROM exemplaire
-             WHERE id_livre = ? AND disponible = 1 AND etat IN ('neuf', 'bon_etat')
-             ORDER BY id ASC LIMIT 1"
+            'SELECT COUNT(*) FROM emprunt WHERE id_livre = ?'
         );
         $requetePreparee->execute([$idLivre]);
-        $exemplaire = $requetePreparee->fetch(PDO::FETCH_ASSOC);
 
-        return $exemplaire === false ? null : $exemplaire;
+        return (int) $requetePreparee->fetchColumn() > 0;
     }
 
     public function hasOpenEmpruntForLivre($idUtilisateur, $idLivre): bool
@@ -148,14 +142,7 @@ class Emprunt
         $this->connexionBaseDonnees->beginTransaction();
 
         try {
-            $requeteExemplaire = $this->connexionBaseDonnees->prepare(
-                "UPDATE exemplaire SET disponible = 0
-                 WHERE id = ? AND id_livre = ? AND disponible = 1
-                   AND etat IN ('neuf', 'bon_etat')"
-            );
-            $requeteExemplaire->execute([$idExemplaire, $idLivre]);
-
-            if ($requeteExemplaire->rowCount() !== 1) {
+            if (!$this->getExemplaireModel()->reserve($idExemplaire, $idLivre)) {
                 throw new \RuntimeException('Aucun exemplaire disponible pour cette demande.');
             }
 
@@ -263,11 +250,7 @@ class Emprunt
             }
 
             if (!empty($emprunt['id_exemplaire'])) {
-                $disponible = in_array($etatExemplaire, ['neuf', 'bon_etat'], true) ? 1 : 0;
-                $requeteExemplaire = $this->connexionBaseDonnees->prepare(
-                    'UPDATE exemplaire SET etat = ?, disponible = ? WHERE id = ?'
-                );
-                $requeteExemplaire->execute([$etatExemplaire, $disponible, (int) $emprunt['id_exemplaire']]);
+                $this->getExemplaireModel()->markReturned((int) $emprunt['id_exemplaire'], $etatExemplaire);
             }
 
             $this->connexionBaseDonnees->commit();
@@ -302,11 +285,7 @@ class Emprunt
             }
 
             if (!empty($emprunt['id_exemplaire'])) {
-                $requeteExemplaire = $this->connexionBaseDonnees->prepare(
-                    "UPDATE exemplaire SET disponible = 1
-                     WHERE id = ? AND etat IN ('neuf', 'bon_etat')"
-                );
-                $requeteExemplaire->execute([(int) $emprunt['id_exemplaire']]);
+                $this->getExemplaireModel()->releaseReservation((int) $emprunt['id_exemplaire']);
             }
 
             $this->connexionBaseDonnees->commit();
@@ -396,5 +375,10 @@ class Emprunt
         }
 
         return (int) $datePrevue->diff($dateRetour)->days;
+    }
+
+    private function getExemplaireModel(): Exemplaire
+    {
+        return new Exemplaire($this->connexionBaseDonnees);
     }
 }

@@ -30,8 +30,8 @@ class LivreGestionController extends BaseController
             'disponibilite' => $disponibilite,
             'etatExemplaire' => $etatExemplaire,
             'livres' => $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite, $etatExemplaire),
-            'genres' => $livreModel->getGenres(),
-            'auteurs' => $livreModel->getAuteurs(),
+            'genres' => $this->getGenreModel()->getAll(),
+            'auteurs' => $this->getAuteurModel()->getAll(),
             'etatsExemplaire' => self::ETATS_EXEMPLAIRE,
         ]);
     }
@@ -140,92 +140,6 @@ class LivreGestionController extends BaseController
         $this->redirect('/bibliothecaire/livres');
     }
 
-    public function createExemplaire($idLivre): void
-    {
-        if (!$this->hasValidCsrfToken()) {
-            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
-            $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-            return;
-        }
-
-        if ($this->getLivreModel()->getLivreById($idLivre) === null) {
-            $this->app->halt(404, 'Livre introuvable.');
-            return;
-        }
-
-        $codeInventaire = $this->getRequestValue('codeInventaire');
-        $etat = $this->getRequestValue('etat');
-
-        if ($codeInventaire === '' || !in_array($etat, self::ETATS_EXEMPLAIRE, true)) {
-            $this->session->setFlash('error', 'Code d\'inventaire et etat valides sont obligatoires.');
-            $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-            return;
-        }
-
-        $this->getLivreModel()->createExemplaire($idLivre, $codeInventaire, $etat);
-        $this->session->setFlash('success', 'Exemplaire ajoute.');
-        $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-    }
-
-    public function updateExemplaire($idLivre, $idExemplaire): void
-    {
-        if (!$this->hasValidCsrfToken()) {
-            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
-            $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-            return;
-        }
-
-        $exemplaire = $this->getLivreModel()->getExemplaireById($idExemplaire);
-
-        if ($exemplaire === null || (int) $exemplaire['id_livre'] !== $idLivre) {
-            $this->app->halt(404, 'Exemplaire introuvable pour ce livre.');
-            return;
-        }
-
-        $codeInventaire = $this->getRequestValue('codeInventaire');
-        $etat = $this->getRequestValue('etat');
-        $disponibleDemande = $this->getRequestValue('disponible') === '1';
-
-        if ($codeInventaire === '' || !in_array($etat, self::ETATS_EXEMPLAIRE, true)) {
-            $this->session->setFlash('error', 'Code d\'inventaire et etat valides sont obligatoires.');
-            $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-            return;
-        }
-
-        $exemplaireLieAUnEmprunt = $this->getEmpruntModel()->hasActiveEmpruntForExemplaire($idExemplaire);
-        $disponible = $disponibleDemande
-            && !$exemplaireLieAUnEmprunt
-            && in_array($etat, ['neuf', 'bon_etat'], true) ? 1 : 0;
-
-        $this->getLivreModel()->updateExemplaire($idExemplaire, $codeInventaire, $etat, $disponible);
-        $this->session->setFlash('success', 'Exemplaire mis a jour.');
-        $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-    }
-
-    public function deleteExemplaire($idLivre, $idExemplaire): void
-    {
-        if (!$this->hasValidCsrfToken()) {
-            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
-            $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-            return;
-        }
-
-        $exemplaire = $this->getLivreModel()->getExemplaireById($idExemplaire);
-
-        if ($exemplaire === null || (int) $exemplaire['id_livre'] !== $idLivre) {
-            $this->app->halt(404, 'Exemplaire introuvable pour ce livre.');
-            return;
-        }
-
-        if ($this->getLivreModel()->deleteExemplaire($idExemplaire)) {
-            $this->session->setFlash('success', 'Exemplaire supprime.');
-        } else {
-            $this->session->setFlash('error', 'Suppression impossible: cet exemplaire possede un historique d\'emprunts.');
-        }
-
-        $this->redirect('/bibliothecaire/livres/' . $idLivre . '/modifier');
-    }
-
     /**
      * @return array<string,string>
      */
@@ -277,19 +191,17 @@ class LivreGestionController extends BaseController
      */
     private function renderLivreForm($livre, $erreurs = [], $anciennesValeurs = []): void
     {
-        $livreModel = $this->getLivreModel();
-
         $this->render('bibliothecaire/livre-form', [
             'titrePage' => $livre === null ? 'Ajouter un livre' : 'Modifier un livre',
             'navActive' => 'livres',
             'livre' => $livre,
             'erreurs' => $erreurs,
             'anciennesValeurs' => $anciennesValeurs,
-            'genres' => $livreModel->getGenres(),
-            'auteurs' => $livreModel->getAuteurs(),
-            'editeurs' => $livreModel->getEditeurs(),
+            'genres' => $this->getGenreModel()->getAll(),
+            'auteurs' => $this->getAuteurModel()->getAll(),
+            'editeurs' => $this->getEditeurModel()->getAll(),
             'etatsExemplaire' => self::ETATS_EXEMPLAIRE,
-            'exemplaires' => $livre === null ? [] : $livreModel->getExemplairesByLivre((int) $livre['id']),
+            'exemplaires' => $livre === null ? [] : $this->getExemplaireModel()->getByLivre((int) $livre['id']),
         ]);
     }
 }

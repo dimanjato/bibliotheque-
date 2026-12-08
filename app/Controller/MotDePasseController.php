@@ -61,7 +61,7 @@ class MotDePasseController extends BaseController
             return;
         }
 
-        $codeAuth = $utilisateurModel->createAuthToken((int) $utilisateur['id']);
+        $codeAuth = $this->getAuthTokenModel()->create((int) $utilisateur['id']);
 
         $this->render('auth/mot-de-passe-oublie', [
             'titrePage' => 'Reinitialiser le mot de passe',
@@ -109,7 +109,8 @@ class MotDePasseController extends BaseController
         $idUtilisateur = (int) $utilisateur['id'];
 
         // Le jeton n'est accepte que s'il existe encore et n'est pas expire.
-        if ($utilisateurModel->getValidAuthToken($idUtilisateur, $codeAuth) === null) {
+        $authTokenModel = $this->getAuthTokenModel();
+        if ($authTokenModel->getValid($idUtilisateur, $codeAuth) === null) {
             $this->renderEtapeReinitialisation($emailUtilisateur, [
                 'general' => 'Code invalide ou expire. Merci de recommencer.',
             ]);
@@ -117,7 +118,7 @@ class MotDePasseController extends BaseController
         }
 
         $utilisateurModel->updateUtilisateurPassword($idUtilisateur, $motDePasse);
-        $utilisateurModel->deleteAuthToken($idUtilisateur);
+        $authTokenModel->deleteByUser($idUtilisateur);
 
         $this->session->setFlash('success', 'Mot de passe reinitialise. Vous pouvez vous connecter.');
         $this->redirect('/connexion');

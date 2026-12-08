@@ -29,23 +29,14 @@ class Administration
      */
     public function getDashboardStats(): array
     {
-        $nombreMembres = $this->getCount(
-            "SELECT COUNT(*) FROM utilisateur u INNER JOIN role r ON r.id = u.id_role
-             WHERE r.nom = 'Utilisateur'"
-        );
-        $nombreBibliothecaires = $this->getCount(
-            "SELECT COUNT(*) FROM utilisateur u INNER JOIN role r ON r.id = u.id_role
-             WHERE r.nom = 'Bibliothecaire'"
-        );
-        $nombreAdministrateurs = $this->getCount(
-            "SELECT COUNT(*) FROM utilisateur u INNER JOIN role r ON r.id = u.id_role
-             WHERE r.nom = 'Administrateur'"
-        );
+        $roleModel = $this->getRoleModel();
+        $nombreMembres = $roleModel->countUsersByName('Utilisateur');
+        $nombreBibliothecaires = $roleModel->countUsersByName('Bibliothecaire');
+        $nombreAdministrateurs = $roleModel->countUsersByName('Administrateur');
         $nombreLivres = $this->getCount('SELECT COUNT(*) FROM livre');
-        $nombreExemplaires = $this->getCount('SELECT COUNT(*) FROM exemplaire');
-        $nombreExemplairesDisponibles = $this->getCount(
-            "SELECT COUNT(*) FROM exemplaire WHERE disponible = 1 AND etat IN ('neuf', 'bon_etat')"
-        );
+        $exemplaireModel = new Exemplaire($this->connexionBaseDonnees);
+        $nombreExemplaires = $exemplaireModel->countAll();
+        $nombreExemplairesDisponibles = $exemplaireModel->countAvailable();
         $nombreEmpruntsActifs = $this->getCount(
             "SELECT COUNT(*) FROM emprunt WHERE statut IN ('en_attente', 'en_cours')"
         );
@@ -110,16 +101,7 @@ class Administration
      */
     public function getStaffAccounts(): array
     {
-        $requetePreparee = $this->connexionBaseDonnees->prepare(
-            "SELECT u.id, u.nom, u.email, u.statut, u.date_inscription, r.nom AS role_nom
-             FROM utilisateur u
-             INNER JOIN role r ON r.id = u.id_role
-             WHERE r.nom IN ('Bibliothecaire', 'Administrateur')
-             ORDER BY r.nom ASC, u.nom ASC"
-        );
-        $requetePreparee->execute();
-
-        return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
+        return $this->getRoleModel()->getStaffAccounts();
     }
 
     public function createStaffAccount(
@@ -132,13 +114,9 @@ class Administration
             throw new RuntimeException('Role staff invalide.');
         }
 
-        $requeteRole = $this->connexionBaseDonnees->prepare(
-            'SELECT id FROM role WHERE nom = ? LIMIT 1'
-        );
-        $requeteRole->execute([$nomRole]);
-        $idRole = $requeteRole->fetchColumn();
+        $idRole = $this->getRoleModel()->getIdByName($nomRole);
 
-        if ($idRole === false) {
+        if ($idRole === null) {
             throw new RuntimeException('Role staff introuvable.');
         }
 
@@ -150,7 +128,7 @@ class Administration
             $nomUtilisateur,
             $emailUtilisateur,
             password_hash($motDePasse, PASSWORD_DEFAULT),
-            (int) $idRole,
+            $idRole,
             'actif',
             date('Y-m-d H:i:s'),
         ]);
@@ -167,15 +145,9 @@ class Administration
         $this->connexionBaseDonnees->beginTransaction();
 
         try {
-            $requeteRole = $this->connexionBaseDonnees->prepare(
-                'SELECT r.nom FROM utilisateur u
-                 INNER JOIN role r ON r.id = u.id_role
-                 WHERE u.id = ? LIMIT 1'
-            );
-            $requeteRole->execute([$idUtilisateur]);
-            $nomRole = $requeteRole->fetchColumn();
+            $nomRole = $this->getRoleModel()->getUserRoleName($idUtilisateur);
 
-            if (!is_string($nomRole) || !in_array($nomRole, self::ROLES_STAFF, true)) {
+            if ($nomRole === null || !in_array($nomRole, self::ROLES_STAFF, true)) {
                 $this->connexionBaseDonnees->rollBack();
                 return false;
             }
@@ -190,18 +162,25 @@ class Administration
                 return false;
             }
 
-            $requeteJetons = $this->connexionBaseDonnees->prepare(
-                'DELETE FROM auth_token WHERE id_utilisateur = ?'
-            );
-            $requeteJetons->execute([$idUtilisateur]);
+            $this->getAuthTokenModel()->deleteByUser($idUtilisateur);
 
+            $roleIds = [];
+            foreach (self::ROLES_STAFF as $roleName) {
+                $roleId = $this->getRoleModel()->getIdByName($roleName);
+                if ($roleId !== null) {
+                    $roleIds[] = $roleId;
+                }
+            }
+            if ($roleIds === []) {
+                $this->connexionBaseDonnees->rollBack();
+                return false;
+            }
+
+            $placeholders = implode(', ', array_fill(0, count($roleIds), '?'));
             $requeteSuppression = $this->connexionBaseDonnees->prepare(
-                "DELETE FROM utilisateur
-                 WHERE id = ? AND id_role IN (
-                     SELECT id FROM role WHERE nom IN ('Bibliothecaire', 'Administrateur')
-                 )"
+                'DELETE FROM utilisateur WHERE id = ? AND id_role IN (' . $placeholders . ')'
             );
-            $requeteSuppression->execute([$idUtilisateur]);
+            $requeteSuppression->execute(array_merge([$idUtilisateur], $roleIds));
 
             if ($requeteSuppression->rowCount() !== 1) {
                 $this->connexionBaseDonnees->rollBack();
@@ -219,10 +198,7 @@ class Administration
 
     private function getDashboardAdminCount(): int
     {
-        return $this->getCount(
-            "SELECT COUNT(*) FROM utilisateur u INNER JOIN role r ON r.id = u.id_role
-             WHERE r.nom = 'Administrateur'"
-        );
+        return $this->getRoleModel()->countUsersByName('Administrateur');
     }
 
     private function hasActivityReferences($idUtilisateur): bool
@@ -253,5 +229,15 @@ class Administration
         $requetePreparee->execute($valeursParametres);
 
         return (int) $requetePreparee->fetchColumn();
+    }
+
+    private function getRoleModel(): Role
+    {
+        return new Role($this->connexionBaseDonnees);
+    }
+
+    private function getAuthTokenModel(): AuthToken
+    {
+        return new AuthToken($this->connexionBaseDonnees);
     }
 }

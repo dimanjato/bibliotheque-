@@ -91,4 +91,11 @@ class Avis
             date('Y-m-d H:i:s'),
         ]);
     }
+
+    public function deleteByLivre($idLivre): bool
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare('DELETE FROM avis WHERE id_livre = ?');
+
+        return $requetePreparee->execute([$idLivre]);
+    }
 }

@@ -8,18 +8,22 @@ use App\Controller\AdminReglesController;
 use App\Controller\AvisController;
 use App\Controller\BibliothecaireController;
 use App\Controller\CatalogueController;
+use App\Controller\CategorieController;
 use App\Controller\ConnexionController;
 use App\Controller\CouvertureController;
 use App\Controller\EmpruntGestionController;
 use App\Controller\EmpruntUtilisateurController;
+use App\Controller\ExemplaireController;
 use App\Controller\FavoriController;
+use App\Controller\GenreController;
 use App\Controller\InformationController;
 use App\Controller\InscriptionController;
 use App\Controller\LivreGestionController;
 use App\Controller\MembreGestionController;
-use App\Controller\MonEspaceController;
 use App\Controller\MotDePasseController;
 use App\Controller\ProfilController;
+use App\Controller\RayonController;
+use App\Controller\UtilisateurController;
 use App\Middleware\RoleFilter;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -61,7 +65,7 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
 
     // Espace membre: tableau de bord, emprunts, favoris, avis et profil.
     $router->group('/utilisateur', function (Router $router) {
-        $router->get('', [MonEspaceController::class, 'index']);
+        $router->get('', [UtilisateurController::class, 'index']);
 
         $router->get('/emprunts', [EmpruntUtilisateurController::class, 'index']);
         $router->post('/emprunts', [EmpruntUtilisateurController::class, 'create']);
@@ -103,9 +107,9 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
         $router->get('/livres/@idLivre:[0-9]+/modifier', [LivreGestionController::class, 'editForm']);
         $router->post('/livres/@idLivre:[0-9]+', [LivreGestionController::class, 'update']);
         $router->post('/livres/@idLivre:[0-9]+/supprimer', [LivreGestionController::class, 'delete']);
-        $router->post('/livres/@idLivre:[0-9]+/exemplaires', [LivreGestionController::class, 'createExemplaire']);
-        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+', [LivreGestionController::class, 'updateExemplaire']);
-        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+/supprimer', [LivreGestionController::class, 'deleteExemplaire']);
+        $router->post('/livres/@idLivre:[0-9]+/exemplaires', [ExemplaireController::class, 'create']);
+        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+', [ExemplaireController::class, 'update']);
+        $router->post('/livres/@idLivre:[0-9]+/exemplaires/@idExemplaire:[0-9]+/supprimer', [ExemplaireController::class, 'delete']);
     }, [$filtreGestionCatalogue]);
 
     // Espace administrateur: comptes staff, regles et referentiels.
@@ -120,15 +124,15 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
         $router->post('/regles', [AdminReglesController::class, 'update']);
 
         $router->get('/catalogue', [AdminCatalogueController::class, 'index']);
-        $router->post('/catalogue/categories', [AdminCatalogueController::class, 'createCategorie']);
-        $router->post('/catalogue/categories/@idCategorie:[0-9]+', [AdminCatalogueController::class, 'updateCategorie']);
-        $router->post('/catalogue/categories/@idCategorie:[0-9]+/supprimer', [AdminCatalogueController::class, 'deleteCategorie']);
-        $router->post('/catalogue/genres', [AdminCatalogueController::class, 'createGenre']);
-        $router->post('/catalogue/genres/@idGenre:[0-9]+', [AdminCatalogueController::class, 'updateGenre']);
-        $router->post('/catalogue/genres/@idGenre:[0-9]+/supprimer', [AdminCatalogueController::class, 'deleteGenre']);
-        $router->post('/catalogue/rayons', [AdminCatalogueController::class, 'createRayon']);
-        $router->post('/catalogue/rayons/@idRayon:[0-9]+', [AdminCatalogueController::class, 'updateRayon']);
-        $router->post('/catalogue/rayons/@idRayon:[0-9]+/supprimer', [AdminCatalogueController::class, 'deleteRayon']);
+        $router->post('/catalogue/categories', [CategorieController::class, 'create']);
+        $router->post('/catalogue/categories/@idCategorie:[0-9]+', [CategorieController::class, 'update']);
+        $router->post('/catalogue/categories/@idCategorie:[0-9]+/supprimer', [CategorieController::class, 'delete']);
+        $router->post('/catalogue/genres', [GenreController::class, 'create']);
+        $router->post('/catalogue/genres/@idGenre:[0-9]+', [GenreController::class, 'update']);
+        $router->post('/catalogue/genres/@idGenre:[0-9]+/supprimer', [GenreController::class, 'delete']);
+        $router->post('/catalogue/rayons', [RayonController::class, 'create']);
+        $router->post('/catalogue/rayons/@idRayon:[0-9]+', [RayonController::class, 'update']);
+        $router->post('/catalogue/rayons/@idRayon:[0-9]+/supprimer', [RayonController::class, 'delete']);
     }, [$filtreAdministrateur]);
 
 }, [SecurityHeadersMiddleware::class]);

@@ -12,6 +12,7 @@ class BibliothecaireController extends BaseController
     public function index(): void
     {
         $livreModel = $this->getLivreModel();
+        $exemplaireModel = $this->getExemplaireModel();
         $empruntModel = $this->getEmpruntModel();
         $utilisateurModel = $this->getUtilisateurModel();
 
@@ -19,8 +20,8 @@ class BibliothecaireController extends BaseController
             'titrePage' => 'Espace bibliothecaire',
             'navActive' => 'tableau-de-bord',
             'nombreLivres' => $livreModel->countLivres(),
-            'nombreExemplaires' => $livreModel->countExemplaires(),
-            'nombreExemplairesDisponibles' => $livreModel->countExemplairesDisponibles(),
+            'nombreExemplaires' => $exemplaireModel->countAll(),
+            'nombreExemplairesDisponibles' => $exemplaireModel->countAvailable(),
             'empruntsEnAttente' => $empruntModel->countEmpruntsByStatut('en_attente'),
             'empruntsEnCours' => $empruntModel->countEmpruntsByStatut('en_cours'),
             'empruntsEnRetard' => $empruntModel->countEmpruntsEnRetard(),

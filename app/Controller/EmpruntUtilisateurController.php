@@ -87,7 +87,7 @@ class EmpruntUtilisateurController extends BaseController
             return;
         }
 
-        $exemplaire = $empruntModel->getAvailableExemplaire($idLivre);
+        $exemplaire = $this->getExemplaireModel()->getAvailableByLivre($idLivre);
 
         if ($exemplaire === null) {
             $this->session->setFlash('error', 'Aucun exemplaire disponible pour ce livre.');

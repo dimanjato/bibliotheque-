@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Avis;
+use App\Model\AuthToken;
 use App\Model\Administration;
+use App\Model\Auteur;
+use App\Model\Categorie;
+use App\Model\Editeur;
 use App\Model\Emprunt;
+use App\Model\Exemplaire;
 use App\Model\Favori;
+use App\Model\Genre;
 use App\Model\Livre;
 use App\Model\Parametre;
+use App\Model\Rayon;
+use App\Model\Role;
 use App\Model\Utilisateur;
 use App\Utils\SessionManager;
 use flight\Engine;
@@ -49,6 +57,22 @@ abstract class BaseController
         return new Utilisateur($connexionBaseDonnees);
     }
 
+    protected function getRoleModel(): Role
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Role($connexionBaseDonnees);
+    }
+
+    protected function getAuthTokenModel(): AuthToken
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new AuthToken($connexionBaseDonnees);
+    }
+
     /**
      * Retourne l'utilisateur connecte depuis la session, ou null.
      *
@@ -74,6 +98,54 @@ abstract class BaseController
         $connexionBaseDonnees = $this->app->db();
 
         return new Livre($connexionBaseDonnees);
+    }
+
+    protected function getAuteurModel(): Auteur
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Auteur($connexionBaseDonnees);
+    }
+
+    protected function getEditeurModel(): Editeur
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Editeur($connexionBaseDonnees);
+    }
+
+    protected function getCategorieModel(): Categorie
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Categorie($connexionBaseDonnees);
+    }
+
+    protected function getGenreModel(): Genre
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Genre($connexionBaseDonnees);
+    }
+
+    protected function getRayonModel(): Rayon
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Rayon($connexionBaseDonnees);
+    }
+
+    protected function getExemplaireModel(): Exemplaire
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Exemplaire($connexionBaseDonnees);
     }
 
     /**
