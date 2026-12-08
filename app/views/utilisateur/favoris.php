@@ -41,6 +41,7 @@
             </article>
         <?php endforeach; ?>
     </div>
+    <?php require __DIR__ . '/../_partials/pagination.php'; ?>
 <?php endif; ?>
 
 <?php require __DIR__ . '/../espace/_footer.php'; ?>

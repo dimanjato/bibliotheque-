@@ -124,7 +124,7 @@ $actionFormulaire = $estModification
     <section class="panel">
         <div class="panel-head">
             <h2>Exemplaires physiques</h2>
-            <span class="muted"><?= count($exemplaires) ?> exemplaire(s)</span>
+            <span class="muted"><?= (int) $paginationExemplaires['totalItems'] ?> exemplaire(s)</span>
         </div>
 
         <form method="post" action="<?= escapeView($baseUrl) ?>bibliothecaire/livres/<?= (int) $livre['id'] ?>/exemplaires" class="filters">
@@ -184,6 +184,7 @@ $actionFormulaire = $estModification
                     </div>
                 <?php endforeach; ?>
             </div>
+            <?php $pagination = $paginationExemplaires; require __DIR__ . '/../_partials/pagination.php'; ?>
         <?php endif; ?>
     </section>
 <?php endif; ?>

@@ -106,6 +106,10 @@ table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;
 .exemplaire-form>div{display:grid;gap:4px}
 .exemplaire-form label{font-size:11px;font-weight:650;color:var(--muted)}
 .exemplaire-form input,.exemplaire-form select{border:1px solid #dce2ec;border-radius:8px;padding:8px 9px;background:#fff;font-size:12px}
+.pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;text-align:center}
+.pagination-pages,.pagination-size{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pagination-size{margin:0}
+.pagination-size input{width:76px;padding:7px 8px}
 .avis-list{display:grid;gap:12px}
 .avis-item{border-bottom:1px solid var(--line);padding-bottom:12px}
 .avis-item:last-child{border-bottom:0;padding-bottom:0}

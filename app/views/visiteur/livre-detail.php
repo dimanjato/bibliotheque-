@@ -113,6 +113,7 @@
                 </article>
             <?php endforeach; ?>
         </div>
+        <?php $pagination = $paginationAvis; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 
     <?php if ($estConnecte): ?>

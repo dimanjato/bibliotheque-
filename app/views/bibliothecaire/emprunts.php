@@ -12,6 +12,7 @@
 
 <section class="panel">
     <form method="get" action="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts" class="filters">
+        <input type="hidden" name="perPage" value="<?= (int) $pagination['perPage'] ?>">
         <div>
             <label for="recherche">Recherche</label>
             <input id="recherche" type="search" name="recherche" value="<?= escapeView($recherche) ?>"
@@ -115,6 +116,7 @@
                 </tbody>
             </table>
         </div>
+        <?php require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

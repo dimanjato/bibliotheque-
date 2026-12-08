@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
+
 class UtilisateurController extends BaseController
 {
     public function index(): void
@@ -26,11 +28,20 @@ class UtilisateurController extends BaseController
                 $historique[] = $emprunt;
             }
         }
+        $paginationEnCours = Pagination::paginate(
+            $empruntsEnCours,
+            $this->getQueryInt('pageEnCours') ?? 1,
+            [],
+            'pageEnCours',
+            $this->getQueryInt('perPageEnCours') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
 
         $this->render('utilisateur/tableau-de-bord', [
             'titrePage' => 'Mon espace',
             'navActive' => 'tableau-de-bord',
-            'empruntsEnCours' => $empruntsEnCours,
+            'empruntsEnCours' => $paginationEnCours['items'],
+            'nombreEmpruntsEnCours' => $paginationEnCours['totalItems'],
+            'paginationEnCours' => $paginationEnCours,
             'historique' => array_slice($historique, 0, 5),
             'nombreFavoris' => $this->getFavoriModel()->countFavorisByUtilisateur($idUtilisateur),
             'totalPenalites' => $empruntModel->getTotalPenalitesByUtilisateur($idUtilisateur),

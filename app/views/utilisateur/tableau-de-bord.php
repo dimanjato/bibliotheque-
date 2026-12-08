@@ -23,7 +23,7 @@
 
 <div class="stats-grid">
     <article class="stat-card">
-        <span class="stat-value"><?= count($empruntsEnCours) ?></span>
+        <span class="stat-value"><?= (int) $nombreEmpruntsEnCours ?></span>
         <span class="stat-label">Emprunts en cours</span>
     </article>
     <article class="stat-card">
@@ -70,6 +70,7 @@
                 </tbody>
             </table>
         </div>
+        <?php $pagination = $paginationEnCours; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

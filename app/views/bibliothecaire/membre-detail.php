@@ -91,6 +91,7 @@
                 </tbody>
             </table>
         </div>
+        <?php $pagination = $paginationEmprunts; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 
@@ -120,6 +121,7 @@
                 </tbody>
             </table>
         </div>
+        <?php $pagination = $paginationPenalites; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

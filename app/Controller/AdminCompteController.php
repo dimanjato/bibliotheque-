@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
+
 /**
  * Creation et suppression des comptes bibliothecaire et administrateur.
  */
@@ -83,10 +85,19 @@ class AdminCompteController extends BaseController
      */
     private function renderComptes($erreurs = [], $anciennesValeurs = []): void
     {
+        $pagination = Pagination::paginate(
+            $this->getAdministrationModel()->getStaffAccounts(),
+            $this->getQueryInt('page') ?? 1,
+            [],
+            'page',
+            $this->getQueryInt('perPage') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
+
         $this->render('admin/comptes', [
             'titrePage' => 'Gestion des comptes staff',
             'navActive' => 'comptes',
-            'comptesStaff' => $this->getAdministrationModel()->getStaffAccounts(),
+            'comptesStaff' => $pagination['items'],
+            'pagination' => $pagination,
             'erreurs' => $erreurs,
             'anciennesValeurs' => $anciennesValeurs,
             'rolesStaff' => self::ROLES_STAFF,

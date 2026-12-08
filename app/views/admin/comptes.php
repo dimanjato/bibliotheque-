@@ -106,6 +106,7 @@ $valeurRole = $anciennesValeurs['nomRole'] ?? 'Bibliothecaire';
                 </tbody>
             </table>
         </div>
+        <?php require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

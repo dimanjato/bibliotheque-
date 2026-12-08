@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
+
 /**
  * Liste de souhaits / favoris du membre.
  */
@@ -18,10 +20,19 @@ class FavoriController extends BaseController
             return;
         }
 
+        $pagination = Pagination::paginate(
+            $this->getFavoriModel()->getFavorisByUtilisateur($idUtilisateur),
+            $this->getQueryInt('page') ?? 1,
+            [],
+            'page',
+            $this->getQueryInt('perPage') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
+
         $this->render('utilisateur/favoris', [
             'titrePage' => 'Mes favoris',
             'navActive' => 'favoris',
-            'favoris' => $this->getFavoriModel()->getFavorisByUtilisateur($idUtilisateur),
+            'favoris' => $pagination['items'],
+            'pagination' => $pagination,
         ]);
     }
 

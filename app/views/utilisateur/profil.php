@@ -107,6 +107,7 @@ $valeurAdresse = $anciennesValeurs['adresse'] ?? (string) ($utilisateur['adresse
                 </tbody>
             </table>
         </div>
+        <?php require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

@@ -26,7 +26,7 @@
         <p class="empty-state">Aucune catégorie enregistrée.</p>
     <?php else: ?>
         <div class="exemplaire-list">
-            <?php foreach ($categories as $categorie): ?>
+            <?php foreach ($paginationCategories['items'] as $categorie): ?>
                 <div class="exemplaire-row">
                     <form method="post" action="<?= escapeView($baseUrl) ?>admin/catalogue/categories/<?= (int) $categorie['id'] ?>"
                           class="exemplaire-form">
@@ -46,6 +46,7 @@
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php $pagination = $paginationCategories; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 
@@ -76,7 +77,7 @@
         <p class="empty-state">Aucun genre enregistré.</p>
     <?php else: ?>
         <div class="exemplaire-list">
-            <?php foreach ($genres as $genre): ?>
+            <?php foreach ($paginationGenres['items'] as $genre): ?>
                 <div class="exemplaire-row">
                     <form method="post" action="<?= escapeView($baseUrl) ?>admin/catalogue/genres/<?= (int) $genre['id'] ?>"
                           class="exemplaire-form">
@@ -107,6 +108,7 @@
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php $pagination = $paginationGenres; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 
@@ -125,7 +127,7 @@
         <p class="empty-state">Aucun emplacement enregistré.</p>
     <?php else: ?>
         <div class="exemplaire-list">
-            <?php foreach ($rayons as $rayon): ?>
+            <?php foreach ($paginationRayons['items'] as $rayon): ?>
                 <div class="exemplaire-row">
                     <form method="post" action="<?= escapeView($baseUrl) ?>admin/catalogue/rayons/<?= (int) $rayon['id'] ?>"
                           class="exemplaire-form">
@@ -145,6 +147,7 @@
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php $pagination = $paginationRayons; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

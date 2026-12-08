@@ -63,6 +63,7 @@
                 </tbody>
             </table>
         </div>
+        <?php $pagination = $paginationEnCours; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 
@@ -98,6 +99,7 @@
                 </tbody>
             </table>
         </div>
+        <?php $pagination = $paginationHistorique; require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

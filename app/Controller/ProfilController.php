@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
+
 /**
  * Gestion du profil du membre: informations personnelles, mot de passe et
  * historique des penalites.
@@ -131,12 +133,20 @@ class ProfilController extends BaseController
         }
 
         $empruntModel = $this->getEmpruntModel();
+        $paginationPenalites = Pagination::paginate(
+            $empruntModel->getPenalitesByUtilisateur((int) $utilisateur['id']),
+            $this->getQueryInt('pagePenalites') ?? 1,
+            [],
+            'pagePenalites',
+            $this->getQueryInt('perPagePenalites') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
 
         $this->render('utilisateur/profil', [
             'titrePage' => 'Mon profil',
             'navActive' => 'profil',
             'utilisateur' => $utilisateur,
-            'penalites' => $empruntModel->getPenalitesByUtilisateur((int) $utilisateur['id']),
+            'penalites' => $paginationPenalites['items'],
+            'pagination' => $paginationPenalites,
             'totalPenalites' => $empruntModel->getTotalPenalitesByUtilisateur((int) $utilisateur['id']),
             'erreurs' => $erreurs,
             'anciennesValeurs' => $anciennesValeurs,

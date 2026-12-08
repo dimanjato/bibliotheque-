@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use flight\net\UploadedFile;
+use App\Utils\Pagination;
 use RuntimeException;
 use Throwable;
 
@@ -31,6 +32,19 @@ class LivreGestionController extends BaseController
         $etatExemplaire = $this->getQueryValue('etat');
 
         $livreModel = $this->getLivreModel();
+        $pagination = Pagination::paginate(
+            $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite, $etatExemplaire),
+            $this->getQueryInt('page') ?? 1,
+            [
+                'recherche' => $recherche,
+                'idGenre' => $idGenre,
+                'idAuteur' => $idAuteur,
+                'disponibilite' => $disponibilite,
+                'etat' => $etatExemplaire,
+            ],
+            'page',
+            $this->getQueryInt('perPage') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
 
         $this->render('bibliothecaire/livres', [
             'titrePage' => 'Livres et exemplaires',
@@ -40,7 +54,8 @@ class LivreGestionController extends BaseController
             'idAuteur' => $idAuteur,
             'disponibilite' => $disponibilite,
             'etatExemplaire' => $etatExemplaire,
-            'livres' => $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite, $etatExemplaire),
+            'livres' => $pagination['items'],
+            'pagination' => $pagination,
             'genres' => $this->getGenreModel()->getAll(),
             'auteurs' => $this->getAuteurModel()->getAll(),
             'etatsExemplaire' => self::ETATS_EXEMPLAIRE,
@@ -366,6 +381,14 @@ class LivreGestionController extends BaseController
      */
     private function renderLivreForm($livre, $erreurs = [], $anciennesValeurs = []): void
     {
+        $paginationExemplaires = Pagination::paginate(
+            $livre === null ? [] : $this->getExemplaireModel()->getByLivre((int) $livre['id']),
+            $this->getQueryInt('pageExemplaires') ?? 1,
+            [],
+            'pageExemplaires',
+            $this->getQueryInt('perPageExemplaires') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
+
         $this->render('bibliothecaire/livre-form', [
             'titrePage' => $livre === null ? 'Ajouter un livre' : 'Modifier un livre',
             'navActive' => 'livres',
@@ -376,7 +399,8 @@ class LivreGestionController extends BaseController
             'auteurs' => $this->getAuteurModel()->getAll(),
             'editeurs' => $this->getEditeurModel()->getAll(),
             'etatsExemplaire' => self::ETATS_EXEMPLAIRE,
-            'exemplaires' => $livre === null ? [] : $this->getExemplaireModel()->getByLivre((int) $livre['id']),
+            'exemplaires' => $paginationExemplaires['items'],
+            'paginationExemplaires' => $paginationExemplaires,
         ]);
     }
 }

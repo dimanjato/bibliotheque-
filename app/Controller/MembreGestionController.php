@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
+
 /**
  * Validation, blocage et consultation des membres par le bibliothecaire.
  */
@@ -20,13 +22,21 @@ class MembreGestionController extends BaseController
                 $membres[] = $utilisateur;
             }
         }
+        $pagination = Pagination::paginate(
+            $membres,
+            $this->getQueryInt('page') ?? 1,
+            ['recherche' => $recherche, 'statut' => $statut],
+            'page',
+            $this->getQueryInt('perPage') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
 
         $this->render('bibliothecaire/membres', [
             'titrePage' => 'Gestion des membres',
             'navActive' => 'membres',
             'recherche' => $recherche,
             'statut' => $statut,
-            'membres' => $membres,
+            'membres' => $pagination['items'],
+            'pagination' => $pagination,
         ]);
     }
 
@@ -41,12 +51,36 @@ class MembreGestionController extends BaseController
 
         $empruntModel = $this->getEmpruntModel();
 
+        $pageEmprunts = $this->getQueryInt('pageEmprunts') ?? 1;
+        $pagePenalites = $this->getQueryInt('pagePenalites') ?? 1;
+        $perPageEmprunts = $this->getQueryInt('perPageEmprunts') ?? Pagination::DEFAULT_ITEMS_PER_PAGE;
+        $perPagePenalites = $this->getQueryInt('perPagePenalites') ?? Pagination::DEFAULT_ITEMS_PER_PAGE;
+        $paginationEmprunts = Pagination::paginate(
+            $empruntModel->getEmpruntsByUtilisateur($idUtilisateur),
+            $pageEmprunts,
+            ['pagePenalites' => $pagePenalites, 'perPagePenalites' => $perPagePenalites],
+            'pageEmprunts',
+            $perPageEmprunts
+        );
+        $paginationPenalites = Pagination::paginate(
+            $empruntModel->getPenalitesByUtilisateur($idUtilisateur),
+            $pagePenalites,
+            [
+                'pageEmprunts' => $paginationEmprunts['currentPage'],
+                'perPageEmprunts' => $paginationEmprunts['perPage'],
+            ],
+            'pagePenalites',
+            $perPagePenalites
+        );
+
         $this->render('bibliothecaire/membre-detail', [
             'titrePage' => 'Membre: ' . $utilisateur['nom'],
             'navActive' => 'membres',
             'membre' => $utilisateur,
-            'emprunts' => $empruntModel->getEmpruntsByUtilisateur($idUtilisateur),
-            'penalites' => $empruntModel->getPenalitesByUtilisateur($idUtilisateur),
+            'emprunts' => $paginationEmprunts['items'],
+            'paginationEmprunts' => $paginationEmprunts,
+            'penalites' => $paginationPenalites['items'],
+            'paginationPenalites' => $paginationPenalites,
             'totalPenalites' => $empruntModel->getTotalPenalitesByUtilisateur($idUtilisateur),
         ]);
     }

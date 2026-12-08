@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
+
 /**
  * Catalogue visiteur: liste des livres (recherche + filtre par genre) et fiche
  * detaillee d'un livre.
@@ -21,6 +23,18 @@ class CatalogueController extends BaseController
         $disponibilite = $this->getQueryValue('disponibilite');
 
         $livreModel = $this->getLivreModel();
+        $pagination = Pagination::paginate(
+            $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite),
+            $this->getQueryInt('page') ?? 1,
+            [
+                'recherche' => $recherche,
+                'idGenre' => $idGenre,
+                'idAuteur' => $idAuteur,
+                'disponibilite' => $disponibilite,
+            ],
+            'page',
+            $this->getQueryInt('perPage') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
 
         $this->render('visiteur/catalogue', [
             'titrePage' => 'Catalogue',
@@ -29,7 +43,8 @@ class CatalogueController extends BaseController
             'idGenre' => $idGenre,
             'idAuteur' => $idAuteur,
             'disponibilite' => $disponibilite,
-            'livres' => $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite),
+            'livres' => $pagination['items'],
+            'pagination' => $pagination,
             'genres' => $this->getGenreModel()->getAll(),
             'auteurs' => $this->getAuteurModel()->getAll(),
         ]);
@@ -53,6 +68,13 @@ class CatalogueController extends BaseController
         $avisModel = $this->getAvisModel();
         $favoriModel = $this->getFavoriModel();
         $empruntModel = $this->getEmpruntModel();
+        $paginationAvis = Pagination::paginate(
+            $avisModel->getAvisByLivre($idLivre),
+            $this->getQueryInt('pageAvis') ?? 1,
+            [],
+            'pageAvis',
+            $this->getQueryInt('perPageAvis') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
 
         $estFavori = $estConnecte && $favoriModel->isFavori($idUtilisateur, $idLivre);
         $aDejaEmprunte = $estConnecte && $empruntModel->hasOpenEmpruntForLivre($idUtilisateur, $idLivre);
@@ -63,7 +85,8 @@ class CatalogueController extends BaseController
             'titrePage' => (string) $livre['titre'],
             'navActive' => 'catalogue',
             'livre' => $livre,
-            'avis' => $avisModel->getAvisByLivre($idLivre),
+            'avis' => $paginationAvis['items'],
+            'paginationAvis' => $paginationAvis,
             'moyenneNotes' => $avisModel->getMoyenneNoteByLivre($idLivre),
             'avisUtilisateur' => $estConnecte
                 ? $avisModel->getAvisByUtilisateurAndLivre($idUtilisateur, $idLivre)

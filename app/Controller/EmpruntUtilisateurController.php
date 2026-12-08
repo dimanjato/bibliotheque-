@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
 use Throwable;
 
 /**
@@ -33,12 +34,36 @@ class EmpruntUtilisateurController extends BaseController
                 $historique[] = $emprunt;
             }
         }
+        $perPageEnCours = $this->getQueryInt('perPageEnCours') ?? Pagination::DEFAULT_ITEMS_PER_PAGE;
+        $perPageHistorique = $this->getQueryInt('perPageHistorique') ?? Pagination::DEFAULT_ITEMS_PER_PAGE;
+        $paginationEnCours = Pagination::paginate(
+            $empruntsEnCours,
+            $this->getQueryInt('pageEnCours') ?? 1,
+            [
+                'pageHistorique' => $this->getQueryInt('pageHistorique') ?? 1,
+                'perPageHistorique' => $perPageHistorique,
+            ],
+            'pageEnCours',
+            $perPageEnCours
+        );
+        $paginationHistorique = Pagination::paginate(
+            $historique,
+            $this->getQueryInt('pageHistorique') ?? 1,
+            [
+                'pageEnCours' => $paginationEnCours['currentPage'],
+                'perPageEnCours' => $paginationEnCours['perPage'],
+            ],
+            'pageHistorique',
+            $perPageHistorique
+        );
 
         $this->render('utilisateur/emprunts', [
             'titrePage' => 'Mes emprunts',
             'navActive' => 'emprunts',
-            'empruntsEnCours' => $empruntsEnCours,
-            'historique' => $historique,
+            'empruntsEnCours' => $paginationEnCours['items'],
+            'paginationEnCours' => $paginationEnCours,
+            'historique' => $paginationHistorique['items'],
+            'paginationHistorique' => $paginationHistorique,
             'maxRenouvellements' => $this->getParametreModel()->getEntier('max_renouvellements', 1),
         ]);
     }

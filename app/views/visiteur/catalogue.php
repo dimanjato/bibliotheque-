@@ -11,6 +11,7 @@
 
 <section class="panel">
     <form class="toolbar" method="get" action="<?= escapeView($baseUrl) ?>catalogue">
+        <input type="hidden" name="perPage" value="<?= (int) $pagination['perPage'] ?>">
         <div class="search">
             <input type="search"
                    name="recherche"
@@ -59,6 +60,7 @@
                 <?php require __DIR__ . '/_carte-livre.php'; ?>
             <?php endforeach; ?>
         </div>
+        <?php require __DIR__ . '/../_partials/pagination.php'; ?>
     <?php endif; ?>
 </section>
 

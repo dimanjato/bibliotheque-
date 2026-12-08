@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\Pagination;
 use DateTimeImmutable;
 
 /**
@@ -18,6 +19,17 @@ class EmpruntGestionController extends BaseController
         $statut = $this->getQueryValue('statut');
         $retard = $this->getQueryInt('retard') === 1;
         $recherche = $this->getQueryValue('recherche');
+        $pagination = Pagination::paginate(
+            $this->getEmpruntModel()->getAllEmprunts($statut, $retard, $recherche),
+            $this->getQueryInt('page') ?? 1,
+            [
+                'statut' => $statut,
+                'retard' => $retard ? '1' : '',
+                'recherche' => $recherche,
+            ],
+            'page',
+            $this->getQueryInt('perPage') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
+        );
 
         $this->render('bibliothecaire/emprunts', [
             'titrePage' => 'Gestion des emprunts',
@@ -25,7 +37,8 @@ class EmpruntGestionController extends BaseController
             'statut' => $statut,
             'retard' => $retard,
             'recherche' => $recherche,
-            'emprunts' => $this->getEmpruntModel()->getAllEmprunts($statut, $retard, $recherche),
+            'emprunts' => $pagination['items'],
+            'pagination' => $pagination,
             'dureeEmpruntJours' => $this->getParametreModel()->getEntier('duree_emprunt_jours', 14),
             'etatsExemplaire' => self::ETATS_EXEMPLAIRE,
         ]);
