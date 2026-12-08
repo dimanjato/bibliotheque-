@@ -38,7 +38,7 @@ class CatalogueController extends BaseController
     /**
      * Affiche la fiche detaillee d'un livre.
      */
-    public function show(int $idLivre): void
+    public function show($idLivre): void
     {
         $livre = $this->getLivreModel()->getLivreById($idLivre);
 

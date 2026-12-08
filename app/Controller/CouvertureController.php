@@ -11,7 +11,7 @@ namespace App\Controller;
  */
 class CouvertureController extends BaseController
 {
-    public function show(string $idLivre): void
+    public function show($idLivre): void
     {
         $livre = $this->getLivreModel()->getLivreById((int) $idLivre);
 
@@ -37,7 +37,7 @@ class CouvertureController extends BaseController
      *
      * `basename` empeche toute tentative de sortie du dossier uploads.
      */
-    private function getCheminFichierCouverture(string $couvertureStockee): ?string
+    private function getCheminFichierCouverture($couvertureStockee): ?string
     {
         $nomFichier = basename($couvertureStockee);
 
@@ -49,7 +49,7 @@ class CouvertureController extends BaseController
         return is_file($cheminFichier) ? $cheminFichier : null;
     }
 
-    private function getTypeMime(string $cheminFichier): string
+    private function getTypeMime($cheminFichier): string
     {
         $extension = strtolower(pathinfo($cheminFichier, PATHINFO_EXTENSION));
 

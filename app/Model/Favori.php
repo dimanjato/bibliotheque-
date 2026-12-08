@@ -14,7 +14,7 @@ class Favori
     /** @var PDO */
     private $connexionBaseDonnees;
 
-    public function __construct(PDO $connexionBaseDonnees)
+    public function __construct($connexionBaseDonnees)
     {
         $this->connexionBaseDonnees = $connexionBaseDonnees;
     }
@@ -22,7 +22,7 @@ class Favori
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getFavorisByUtilisateur(int $idUtilisateur): array
+    public function getFavorisByUtilisateur($idUtilisateur): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT l.id, l.titre, l.annee_pub, l.couverture, l.rayon,
@@ -46,7 +46,7 @@ class Favori
         return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function isFavori(int $idUtilisateur, int $idLivre): bool
+    public function isFavori($idUtilisateur, $idLivre): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM favori WHERE id_utilisateur = ? AND id_livre = ?'
@@ -56,7 +56,7 @@ class Favori
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    public function addFavori(int $idUtilisateur, int $idLivre): bool
+    public function addFavori($idUtilisateur, $idLivre): bool
     {
         if ($this->isFavori($idUtilisateur, $idLivre)) {
             return true;
@@ -69,7 +69,7 @@ class Favori
         return $requetePreparee->execute([$idUtilisateur, $idLivre, date('Y-m-d H:i:s')]);
     }
 
-    public function removeFavori(int $idUtilisateur, int $idLivre): bool
+    public function removeFavori($idUtilisateur, $idLivre): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'DELETE FROM favori WHERE id_utilisateur = ? AND id_livre = ?'
@@ -78,7 +78,7 @@ class Favori
         return $requetePreparee->execute([$idUtilisateur, $idLivre]);
     }
 
-    public function countFavorisByUtilisateur(int $idUtilisateur): int
+    public function countFavorisByUtilisateur($idUtilisateur): int
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM favori WHERE id_utilisateur = ?'

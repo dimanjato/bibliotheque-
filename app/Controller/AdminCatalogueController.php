@@ -29,7 +29,7 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function updateCategorie(int $idCategorie): void
+    public function updateCategorie($idCategorie): void
     {
         if (!$this->verifierCsrf()) {
             return;
@@ -44,7 +44,7 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function deleteCategorie(int $idCategorie): void
+    public function deleteCategorie($idCategorie): void
     {
         if (!$this->verifierCsrf()) {
             return;
@@ -76,7 +76,7 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function updateGenre(int $idGenre): void
+    public function updateGenre($idGenre): void
     {
         if (!$this->verifierCsrf()) {
             return;
@@ -97,7 +97,7 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function deleteGenre(int $idGenre): void
+    public function deleteGenre($idGenre): void
     {
         if (!$this->verifierCsrf()) {
             return;
@@ -127,7 +127,7 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function updateRayon(int $idRayon): void
+    public function updateRayon($idRayon): void
     {
         if (!$this->verifierCsrf()) {
             return;
@@ -142,7 +142,7 @@ class AdminCatalogueController extends BaseController
         $this->redirect('/admin/catalogue');
     }
 
-    public function deleteRayon(int $idRayon): void
+    public function deleteRayon($idRayon): void
     {
         if (!$this->verifierCsrf()) {
             return;

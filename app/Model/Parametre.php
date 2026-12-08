@@ -19,12 +19,12 @@ class Parametre
     /** @var PDO */
     private $connexionBaseDonnees;
 
-    public function __construct(PDO $connexionBaseDonnees)
+    public function __construct($connexionBaseDonnees)
     {
         $this->connexionBaseDonnees = $connexionBaseDonnees;
     }
 
-    public function getValeur(string $cle, string $valeurParDefaut = ''): string
+    public function getValeur($cle, $valeurParDefaut = ''): string
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT valeur FROM parametre WHERE cle = ? LIMIT 1'
@@ -35,14 +35,14 @@ class Parametre
         return $valeur === false ? $valeurParDefaut : (string) $valeur;
     }
 
-    public function getEntier(string $cle, int $valeurParDefaut): int
+    public function getEntier($cle, $valeurParDefaut): int
     {
         $valeur = $this->getValeur($cle, (string) $valeurParDefaut);
 
         return (int) $valeur;
     }
 
-    public function getDecimal(string $cle, float $valeurParDefaut): float
+    public function getDecimal($cle, $valeurParDefaut): float
     {
         $valeur = $this->getValeur($cle, (string) $valeurParDefaut);
 
@@ -67,7 +67,7 @@ class Parametre
         return $parametres;
     }
 
-    public function updateValeur(string $cle, string $valeur): bool
+    public function updateValeur($cle, $valeur): bool
     {
         $requeteExistence = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM parametre WHERE cle = ?'
@@ -92,7 +92,7 @@ class Parametre
     /**
      * @param array<string,string> $valeurs
      */
-    public function updateValeurs(array $valeurs): bool
+    public function updateValeurs($valeurs): bool
     {
         $this->connexionBaseDonnees->beginTransaction();
 

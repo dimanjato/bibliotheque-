@@ -24,7 +24,7 @@ class HomeController
     /**
      * @param Engine<object> $app
      */
-    public function __construct(Engine $app, Config $config)
+    public function __construct($app, $config)
     {
         $this->app = $app;
         $this->config = $config;

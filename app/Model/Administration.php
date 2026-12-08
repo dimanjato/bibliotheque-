@@ -19,7 +19,7 @@ class Administration
     /** @var PDO */
     private $connexionBaseDonnees;
 
-    public function __construct(PDO $connexionBaseDonnees)
+    public function __construct($connexionBaseDonnees)
     {
         $this->connexionBaseDonnees = $connexionBaseDonnees;
     }
@@ -86,7 +86,7 @@ class Administration
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getLivresLesPlusEmpruntes(int $limite = 5): array
+    public function getLivresLesPlusEmpruntes($limite = 5): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT l.id, l.titre, a.nom AS auteur_nom, a.prenom AS auteur_prenom,
@@ -123,10 +123,10 @@ class Administration
     }
 
     public function createStaffAccount(
-        string $nomUtilisateur,
-        string $emailUtilisateur,
-        string $motDePasse,
-        string $nomRole
+        $nomUtilisateur,
+        $emailUtilisateur,
+        $motDePasse,
+        $nomRole
     ): int {
         if (!in_array($nomRole, self::ROLES_STAFF, true)) {
             throw new RuntimeException('Role staff invalide.');
@@ -158,7 +158,7 @@ class Administration
         return (int) $this->connexionBaseDonnees->lastInsertId();
     }
 
-    public function deleteStaffAccount(int $idUtilisateur, int $idAdministrateurConnecte): bool
+    public function deleteStaffAccount($idUtilisateur, $idAdministrateurConnecte): bool
     {
         if ($idUtilisateur <= 0 || $idUtilisateur === $idAdministrateurConnecte) {
             return false;
@@ -225,7 +225,7 @@ class Administration
         );
     }
 
-    private function hasActivityReferences(int $idUtilisateur): bool
+    private function hasActivityReferences($idUtilisateur): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT
@@ -247,7 +247,7 @@ class Administration
     /**
      * @param array<int,mixed> $valeursParametres
      */
-    private function getCount(string $requeteSql, array $valeursParametres = []): int
+    private function getCount($requeteSql, $valeursParametres = []): int
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare($requeteSql);
         $requetePreparee->execute($valeursParametres);

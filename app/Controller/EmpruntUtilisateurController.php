@@ -107,7 +107,7 @@ class EmpruntUtilisateurController extends BaseController
         $this->redirect('/utilisateur/emprunts');
     }
 
-    public function renew(int $idEmprunt): void
+    public function renew($idEmprunt): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -140,7 +140,7 @@ class EmpruntUtilisateurController extends BaseController
         $this->redirect('/utilisateur/emprunts');
     }
 
-    public function cancel(int $idEmprunt): void
+    public function cancel($idEmprunt): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');

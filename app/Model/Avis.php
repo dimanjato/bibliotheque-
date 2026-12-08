@@ -14,7 +14,7 @@ class Avis
     /** @var PDO */
     private $connexionBaseDonnees;
 
-    public function __construct(PDO $connexionBaseDonnees)
+    public function __construct($connexionBaseDonnees)
     {
         $this->connexionBaseDonnees = $connexionBaseDonnees;
     }
@@ -22,7 +22,7 @@ class Avis
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getAvisByLivre(int $idLivre): array
+    public function getAvisByLivre($idLivre): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT a.*, u.nom AS utilisateur_nom
@@ -36,7 +36,7 @@ class Avis
         return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getMoyenneNoteByLivre(int $idLivre): ?float
+    public function getMoyenneNoteByLivre($idLivre): ?float
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT AVG(note) FROM avis WHERE id_livre = ?'
@@ -50,7 +50,7 @@ class Avis
     /**
      * @return array<string,mixed>|null
      */
-    public function getAvisByUtilisateurAndLivre(int $idUtilisateur, int $idLivre): ?array
+    public function getAvisByUtilisateurAndLivre($idUtilisateur, $idLivre): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT * FROM avis WHERE id_utilisateur = ? AND id_livre = ? LIMIT 1'
@@ -61,7 +61,7 @@ class Avis
         return $avis === false ? null : $avis;
     }
 
-    public function createOrUpdateAvis(int $idLivre, int $idUtilisateur, int $note, string $commentaire): bool
+    public function createOrUpdateAvis($idLivre, $idUtilisateur, $note, $commentaire): bool
     {
         $avisExistant = $this->getAvisByUtilisateurAndLivre($idUtilisateur, $idLivre);
 

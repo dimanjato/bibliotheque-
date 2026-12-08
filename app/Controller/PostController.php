@@ -23,7 +23,7 @@ class PostController
     /**
      * @param Engine<object> $app
      */
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct($app, $db)
     {
         $this->app = $app;
         $this->db = $db;

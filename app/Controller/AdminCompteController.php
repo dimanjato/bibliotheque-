@@ -53,7 +53,7 @@ class AdminCompteController extends BaseController
         $this->redirect('/admin/comptes');
     }
 
-    public function delete(int $idUtilisateur): void
+    public function delete($idUtilisateur): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -81,7 +81,7 @@ class AdminCompteController extends BaseController
      * @param array<string,string> $erreurs
      * @param array<string,string> $anciennesValeurs
      */
-    private function renderComptes(array $erreurs = [], array $anciennesValeurs = []): void
+    private function renderComptes($erreurs = [], $anciennesValeurs = []): void
     {
         $this->render('admin/comptes', [
             'titrePage' => 'Gestion des comptes staff',
@@ -98,10 +98,10 @@ class AdminCompteController extends BaseController
      * @return array<string,string>
      */
     private function validateStaffAccount(
-        string $nomUtilisateur,
-        string $emailUtilisateur,
-        string $motDePasse,
-        string $nomRole
+        $nomUtilisateur,
+        $emailUtilisateur,
+        $motDePasse,
+        $nomRole
     ): array {
         $erreurs = [];
 

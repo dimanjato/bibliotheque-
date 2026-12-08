@@ -31,7 +31,7 @@ class EmpruntGestionController extends BaseController
         ]);
     }
 
-    public function validate(int $idEmprunt): void
+    public function validate($idEmprunt): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -50,7 +50,7 @@ class EmpruntGestionController extends BaseController
         $this->redirect('/bibliothecaire/emprunts');
     }
 
-    public function returnBook(int $idEmprunt): void
+    public function returnBook($idEmprunt): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -84,7 +84,7 @@ class EmpruntGestionController extends BaseController
         $this->redirect('/bibliothecaire/emprunts');
     }
 
-    public function cancel(int $idEmprunt): void
+    public function cancel($idEmprunt): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -104,7 +104,7 @@ class EmpruntGestionController extends BaseController
     /**
      * @param array<string,mixed> $emprunt
      */
-    private function calculerMontantPenalite(array $emprunt, float $tauxPenaliteParJour): float
+    private function calculerMontantPenalite($emprunt, $tauxPenaliteParJour): float
     {
         $dateRetourPrevue = (string) ($emprunt['date_retour_prevue'] ?? '');
 

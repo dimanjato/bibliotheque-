@@ -88,10 +88,10 @@ class InscriptionController extends BaseController
      * @return array<string,string>
      */
     private function validateInscription(
-        string $nomUtilisateur,
-        string $emailUtilisateur,
-        string $motDePasse,
-        string $confirmationMotDePasse
+        $nomUtilisateur,
+        $emailUtilisateur,
+        $motDePasse,
+        $confirmationMotDePasse
     ): array {
         $erreurs = [];
 

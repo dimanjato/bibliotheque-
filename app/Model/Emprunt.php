@@ -32,7 +32,7 @@ class Emprunt
     /** @var PDO */
     private $connexionBaseDonnees;
 
-    public function __construct(PDO $connexionBaseDonnees)
+    public function __construct($connexionBaseDonnees)
     {
         $this->connexionBaseDonnees = $connexionBaseDonnees;
     }
@@ -40,7 +40,7 @@ class Emprunt
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getEmpruntsByUtilisateur(int $idUtilisateur): array
+    public function getEmpruntsByUtilisateur($idUtilisateur): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             self::SELECT_EMPRUNT . " WHERE em.id_utilisateur = ?
@@ -55,7 +55,7 @@ class Emprunt
     /**
      * @return array<string,mixed>|null
      */
-    public function getEmpruntById(int $idEmprunt): ?array
+    public function getEmpruntById($idEmprunt): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             self::SELECT_EMPRUNT . ' WHERE em.id = ? LIMIT 1'
@@ -69,7 +69,7 @@ class Emprunt
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getAllEmprunts(string $statut = '', bool $retardUniquement = false, string $recherche = ''): array
+    public function getAllEmprunts($statut = '', $retardUniquement = false, $recherche = ''): array
     {
         $requeteSql = self::SELECT_EMPRUNT;
         $conditionsSql = [];
@@ -108,7 +108,7 @@ class Emprunt
     /**
      * @return array<string,mixed>|null
      */
-    public function getAvailableExemplaire(int $idLivre): ?array
+    public function getAvailableExemplaire($idLivre): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT * FROM exemplaire
@@ -121,7 +121,7 @@ class Emprunt
         return $exemplaire === false ? null : $exemplaire;
     }
 
-    public function hasOpenEmpruntForLivre(int $idUtilisateur, int $idLivre): bool
+    public function hasOpenEmpruntForLivre($idUtilisateur, $idLivre): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT COUNT(*) FROM emprunt
@@ -132,7 +132,7 @@ class Emprunt
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    public function hasActiveEmpruntForExemplaire(int $idExemplaire): bool
+    public function hasActiveEmpruntForExemplaire($idExemplaire): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT COUNT(*) FROM emprunt
@@ -143,7 +143,7 @@ class Emprunt
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    public function createDemande(int $idLivre, int $idUtilisateur, int $idExemplaire): int
+    public function createDemande($idLivre, $idUtilisateur, $idExemplaire): int
     {
         $this->connexionBaseDonnees->beginTransaction();
 
@@ -176,7 +176,7 @@ class Emprunt
         }
     }
 
-    public function validateEmprunt(int $idEmprunt, int $dureeEmpruntJours): bool
+    public function validateEmprunt($idEmprunt, $dureeEmpruntJours): bool
     {
         $maintenant = date('Y-m-d H:i:s');
         $dateRetourPrevue = date('Y-m-d H:i:s', strtotime('+' . $dureeEmpruntJours . ' days'));
@@ -192,7 +192,7 @@ class Emprunt
         return $requetePreparee->rowCount() === 1;
     }
 
-    public function renewEmprunt(int $idEmprunt, int $joursProlongation, int $maxRenouvellements): bool
+    public function renewEmprunt($idEmprunt, $joursProlongation, $maxRenouvellements): bool
     {
         $emprunt = $this->getEmpruntById($idEmprunt);
 
@@ -229,7 +229,7 @@ class Emprunt
         return $requetePreparee->rowCount() === 1;
     }
 
-    public function returnEmprunt(int $idEmprunt, string $etatExemplaire, float $tauxPenaliteParJour): bool
+    public function returnEmprunt($idEmprunt, $etatExemplaire, $tauxPenaliteParJour): bool
     {
         $emprunt = $this->getEmpruntById($idEmprunt);
 
@@ -279,7 +279,7 @@ class Emprunt
         }
     }
 
-    public function cancelEmprunt(int $idEmprunt): bool
+    public function cancelEmprunt($idEmprunt): bool
     {
         $emprunt = $this->getEmpruntById($idEmprunt);
 
@@ -318,7 +318,7 @@ class Emprunt
         }
     }
 
-    public function countOpenEmpruntsByUtilisateur(int $idUtilisateur): int
+    public function countOpenEmpruntsByUtilisateur($idUtilisateur): int
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT COUNT(*) FROM emprunt
@@ -329,7 +329,7 @@ class Emprunt
         return (int) $requetePreparee->fetchColumn();
     }
 
-    public function countEmpruntsByStatut(string $statut): int
+    public function countEmpruntsByStatut($statut): int
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM emprunt WHERE statut = ?'
@@ -350,7 +350,7 @@ class Emprunt
         return (int) $requetePreparee->fetchColumn();
     }
 
-    public function getTotalPenalitesByUtilisateur(int $idUtilisateur): float
+    public function getTotalPenalitesByUtilisateur($idUtilisateur): float
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT COALESCE(SUM(penalite), 0) FROM emprunt WHERE id_utilisateur = ?'
@@ -363,7 +363,7 @@ class Emprunt
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getPenalitesByUtilisateur(int $idUtilisateur): array
+    public function getPenalitesByUtilisateur($idUtilisateur): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             self::SELECT_EMPRUNT . ' WHERE em.id_utilisateur = ? AND em.penalite > 0
@@ -377,7 +377,7 @@ class Emprunt
     /**
      * @param array<string,mixed> $emprunt
      */
-    public function isEmpruntEnRetard(array $emprunt): bool
+    public function isEmpruntEnRetard($emprunt): bool
     {
         if (($emprunt['statut'] ?? '') !== 'en_cours' || empty($emprunt['date_retour_prevue'])) {
             return false;
@@ -386,7 +386,7 @@ class Emprunt
         return substr((string) $emprunt['date_retour_prevue'], 0, 10) < date('Y-m-d');
     }
 
-    private function getNombreJoursRetard(string $dateRetourPrevue): int
+    private function getNombreJoursRetard($dateRetourPrevue): int
     {
         $datePrevue = new DateTimeImmutable(substr($dateRetourPrevue, 0, 10));
         $dateRetour = new DateTimeImmutable(date('Y-m-d'));

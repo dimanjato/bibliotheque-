@@ -126,7 +126,7 @@ class MotDePasseController extends BaseController
     /**
      * @param array<string,string> $erreurs
      */
-    private function renderDemande(array $erreurs): void
+    private function renderDemande($erreurs): void
     {
         $this->render('auth/mot-de-passe-oublie', [
             'titrePage' => 'Mot de passe oublie',
@@ -139,7 +139,7 @@ class MotDePasseController extends BaseController
     /**
      * @param array<string,string> $erreurs
      */
-    private function renderEtapeReinitialisation(string $emailUtilisateur, array $erreurs): void
+    private function renderEtapeReinitialisation($emailUtilisateur, $erreurs): void
     {
         $this->render('auth/mot-de-passe-oublie', [
             'titrePage' => 'Reinitialiser le mot de passe',
@@ -152,7 +152,7 @@ class MotDePasseController extends BaseController
     /**
      * @return array<string,string>
      */
-    private function validateReinitialisation(string $codeAuth, string $motDePasse, string $confirmationMotDePasse): array
+    private function validateReinitialisation($codeAuth, $motDePasse, $confirmationMotDePasse): array
     {
         $erreurs = [];
 

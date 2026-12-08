@@ -45,7 +45,7 @@ class AdminReglesController extends BaseController
      * @param array<string,string> $erreurs
      * @param array<string,string> $anciennesValeurs
      */
-    private function renderRegles(array $erreurs = [], array $anciennesValeurs = []): void
+    private function renderRegles($erreurs = [], $anciennesValeurs = []): void
     {
         $parametreModel = $this->getParametreModel();
         $regles = [
@@ -68,7 +68,7 @@ class AdminReglesController extends BaseController
      * @param array<string,string> $valeurs
      * @return array<string,string>
      */
-    private function validateRegles(array $valeurs): array
+    private function validateRegles($valeurs): array
     {
         $erreurs = [];
         $entiersPositifs = [

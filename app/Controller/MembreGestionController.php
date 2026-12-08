@@ -30,7 +30,7 @@ class MembreGestionController extends BaseController
         ]);
     }
 
-    public function show(int $idUtilisateur): void
+    public function show($idUtilisateur): void
     {
         $utilisateur = $this->getMembre($idUtilisateur);
 
@@ -51,7 +51,7 @@ class MembreGestionController extends BaseController
         ]);
     }
 
-    public function validateAccount(int $idUtilisateur): void
+    public function validateAccount($idUtilisateur): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -69,7 +69,7 @@ class MembreGestionController extends BaseController
         $this->redirect('/bibliothecaire/membres/' . $idUtilisateur);
     }
 
-    public function block(int $idUtilisateur): void
+    public function block($idUtilisateur): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -95,7 +95,7 @@ class MembreGestionController extends BaseController
         $this->redirect('/bibliothecaire/membres/' . $idUtilisateur);
     }
 
-    public function unblock(int $idUtilisateur): void
+    public function unblock($idUtilisateur): void
     {
         if (!$this->hasValidCsrfToken()) {
             $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
@@ -108,7 +108,7 @@ class MembreGestionController extends BaseController
             return;
         }
 
-        $this->getUtilisateurModel()->updateUtilisateurStatut($idUtilisateur, 'actif');
+        $this->getUtilisateurModel()->updateUtilisateurStatut((int) $idUtilisateur, 'actif');
         $this->session->setFlash('success', 'Compte membre debloque.');
         $this->redirect('/bibliothecaire/membres/' . $idUtilisateur);
     }
@@ -116,7 +116,7 @@ class MembreGestionController extends BaseController
     /**
      * @return array<string,mixed>|null
      */
-    private function getMembre(int $idUtilisateur): ?array
+    private function getMembre($idUtilisateur): ?array
     {
         $utilisateur = $this->getUtilisateurModel()->getUtilisateurById($idUtilisateur);
 

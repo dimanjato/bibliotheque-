@@ -43,7 +43,7 @@ class Livre
     /** @var PDO */
     private $connexionBaseDonnees;
 
-    public function __construct(PDO $connexionBaseDonnees)
+    public function __construct($connexionBaseDonnees)
     {
         $this->connexionBaseDonnees = $connexionBaseDonnees;
     }
@@ -54,11 +54,11 @@ class Livre
      * @return array<int,array<string,mixed>>
      */
     public function getLivres(
-        string $recherche = '',
-        ?int $idGenre = null,
-        ?int $idAuteur = null,
-        string $disponibilite = '',
-        string $etatExemplaire = ''
+        $recherche = '',
+        $idGenre = null,
+        $idAuteur = null,
+        $disponibilite = '',
+        $etatExemplaire = ''
     ): array {
         $requeteSql = self::SELECT_LIVRE;
         $conditionsSql = [];
@@ -113,7 +113,7 @@ class Livre
     /**
      * @return array<string,mixed>|null
      */
-    public function getLivreById(int $idLivre): ?array
+    public function getLivreById($idLivre): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             self::SELECT_LIVRE . ' WHERE l.id = ? LIMIT 1'
@@ -166,7 +166,7 @@ class Livre
         return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function createCategorie(string $nomCategorie): bool
+    public function createCategorie($nomCategorie): bool
     {
         $nomCategorie = trim($nomCategorie);
 
@@ -181,7 +181,7 @@ class Livre
         return $requetePreparee->execute([$nomCategorie]);
     }
 
-    public function updateCategorie(int $idCategorie, string $nomCategorie): bool
+    public function updateCategorie($idCategorie, $nomCategorie): bool
     {
         $nomCategorie = trim($nomCategorie);
 
@@ -197,7 +197,7 @@ class Livre
         return $requetePreparee->execute([$nomCategorie, $idCategorie]);
     }
 
-    public function deleteCategorie(int $idCategorie): bool
+    public function deleteCategorie($idCategorie): bool
     {
         $requeteGenres = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM genre WHERE id_categorie = ?'
@@ -216,7 +216,7 @@ class Livre
         return $requetePreparee->rowCount() === 1;
     }
 
-    public function createGenre(string $nomGenre, int $idCategorie): bool
+    public function createGenre($nomGenre, $idCategorie): bool
     {
         $nomGenre = trim($nomGenre);
 
@@ -231,7 +231,7 @@ class Livre
         return $requetePreparee->execute([$nomGenre, $idCategorie]);
     }
 
-    public function updateGenre(int $idGenre, string $nomGenre, int $idCategorie): bool
+    public function updateGenre($idGenre, $nomGenre, $idCategorie): bool
     {
         $nomGenre = trim($nomGenre);
 
@@ -247,7 +247,7 @@ class Livre
         return $requetePreparee->execute([$nomGenre, $idCategorie, $idGenre]);
     }
 
-    public function deleteGenre(int $idGenre): bool
+    public function deleteGenre($idGenre): bool
     {
         $requeteLivres = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM livre WHERE id_genre = ?'
@@ -266,7 +266,7 @@ class Livre
         return $requetePreparee->rowCount() === 1;
     }
 
-    public function createRayon(string $nomRayon): bool
+    public function createRayon($nomRayon): bool
     {
         $nomRayon = trim($nomRayon);
 
@@ -281,7 +281,7 @@ class Livre
         return $requetePreparee->execute([$nomRayon]);
     }
 
-    public function updateRayon(int $idRayon, string $nomRayon): bool
+    public function updateRayon($idRayon, $nomRayon): bool
     {
         $nomRayon = trim($nomRayon);
 
@@ -296,7 +296,7 @@ class Livre
         return $requetePreparee->execute([$nomRayon, $idRayon]);
     }
 
-    public function deleteRayon(int $idRayon): bool
+    public function deleteRayon($idRayon): bool
     {
         $requeteRayon = $this->connexionBaseDonnees->prepare(
             'SELECT nom FROM rayon WHERE id = ? LIMIT 1'
@@ -384,7 +384,7 @@ class Livre
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getLivresRecents(int $limite): array
+    public function getLivresRecents($limite): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             self::SELECT_LIVRE . ' ORDER BY l.id DESC LIMIT ?'
@@ -396,14 +396,14 @@ class Livre
     }
 
     public function createLivre(
-        string $titre,
-        int $idAuteur,
-        ?int $anneePublication,
-        int $idGenre,
-        ?int $idEditeur,
-        string $resume,
-        string $couverture,
-        string $rayon
+        $titre,
+        $idAuteur,
+        $anneePublication,
+        $idGenre,
+        $idEditeur,
+        $resume,
+        $couverture,
+        $rayon
     ): int {
         $idRayon = $this->getOrCreateRayonId($rayon);
         $requetePreparee = $this->connexionBaseDonnees->prepare(
@@ -427,15 +427,15 @@ class Livre
     }
 
     public function updateLivre(
-        int $idLivre,
-        string $titre,
-        int $idAuteur,
-        ?int $anneePublication,
-        int $idGenre,
-        ?int $idEditeur,
-        string $resume,
-        string $couverture,
-        string $rayon
+        $idLivre,
+        $titre,
+        $idAuteur,
+        $anneePublication,
+        $idGenre,
+        $idEditeur,
+        $resume,
+        $couverture,
+        $rayon
     ): bool {
         $idRayon = $this->getOrCreateRayonId($rayon);
         $requetePreparee = $this->connexionBaseDonnees->prepare(
@@ -462,7 +462,7 @@ class Livre
     /**
      * Supprime un livre uniquement s'il n'a aucun emprunt rattache.
      */
-    public function deleteLivre(int $idLivre): bool
+    public function deleteLivre($idLivre): bool
     {
         $requeteEmprunts = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM emprunt WHERE id_livre = ?'
@@ -493,7 +493,7 @@ class Livre
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getExemplairesByLivre(int $idLivre): array
+    public function getExemplairesByLivre($idLivre): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT * FROM exemplaire WHERE id_livre = ? ORDER BY code_inventaire ASC'
@@ -506,7 +506,7 @@ class Livre
     /**
      * @return array<string,mixed>|null
      */
-    public function getExemplaireById(int $idExemplaire): ?array
+    public function getExemplaireById($idExemplaire): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT * FROM exemplaire WHERE id = ? LIMIT 1'
@@ -517,7 +517,7 @@ class Livre
         return $exemplaire === false ? null : $exemplaire;
     }
 
-    public function createExemplaire(int $idLivre, string $codeInventaire, string $etat): bool
+    public function createExemplaire($idLivre, $codeInventaire, $etat): bool
     {
         $disponible = in_array($etat, ['neuf', 'bon_etat'], true) ? 1 : 0;
 
@@ -535,7 +535,7 @@ class Livre
         ]);
     }
 
-    public function updateExemplaire(int $idExemplaire, string $codeInventaire, string $etat, int $disponible): bool
+    public function updateExemplaire($idExemplaire, $codeInventaire, $etat, $disponible): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'UPDATE exemplaire SET code_inventaire = ?, etat = ?, disponible = ? WHERE id = ?'
@@ -544,7 +544,7 @@ class Livre
         return $requetePreparee->execute([$codeInventaire, $etat, $disponible, $idExemplaire]);
     }
 
-    public function deleteExemplaire(int $idExemplaire): bool
+    public function deleteExemplaire($idExemplaire): bool
     {
         $requeteEmprunts = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM emprunt WHERE id_exemplaire = ?'
@@ -562,7 +562,7 @@ class Livre
         return $requetePreparee->execute([$idExemplaire]);
     }
 
-    private function getOrCreateRayonId(string $nomRayon): ?int
+    private function getOrCreateRayonId($nomRayon): ?int
     {
         $nomRayon = trim($nomRayon);
 
@@ -588,7 +588,7 @@ class Livre
         return (int) $this->connexionBaseDonnees->lastInsertId();
     }
 
-    private function hasCategorie(int $idCategorie): bool
+    private function hasCategorie($idCategorie): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM categorie WHERE id = ?'
@@ -598,7 +598,7 @@ class Livre
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    private function hasCategorieName(string $nomCategorie, ?int $idCategorieExclu): bool
+    private function hasCategorieName($nomCategorie, $idCategorieExclu): bool
     {
         $requeteSql = 'SELECT COUNT(*) FROM categorie WHERE nom = ?';
         $valeursParametres = [$nomCategorie];
@@ -614,7 +614,7 @@ class Livre
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    private function hasGenre(int $idGenre): bool
+    private function hasGenre($idGenre): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM genre WHERE id = ?'
@@ -624,7 +624,7 @@ class Livre
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    private function hasGenreName(string $nomGenre, ?int $idGenreExclu): bool
+    private function hasGenreName($nomGenre, $idGenreExclu): bool
     {
         $requeteSql = 'SELECT COUNT(*) FROM genre WHERE nom = ?';
         $valeursParametres = [$nomGenre];
@@ -640,7 +640,7 @@ class Livre
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    private function hasRayon(int $idRayon): bool
+    private function hasRayon($idRayon): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT COUNT(*) FROM rayon WHERE id = ?'
@@ -650,7 +650,7 @@ class Livre
         return (int) $requetePreparee->fetchColumn() > 0;
     }
 
-    private function hasRayonName(string $nomRayon, ?int $idRayonExclu): bool
+    private function hasRayonName($nomRayon, $idRayonExclu): bool
     {
         $requeteSql = 'SELECT COUNT(*) FROM rayon WHERE nom = ?';
         $valeursParametres = [$nomRayon];

@@ -119,9 +119,9 @@ class ProfilController extends BaseController
      * @param array<string,string> $erreursMotDePasse
      */
     private function renderProfil(
-        array $erreurs = [],
-        array $anciennesValeurs = [],
-        array $erreursMotDePasse = []
+        $erreurs = [],
+        $anciennesValeurs = [],
+        $erreursMotDePasse = []
     ): void {
         $utilisateur = $this->getConnectedUtilisateur();
 
@@ -147,7 +147,7 @@ class ProfilController extends BaseController
     /**
      * @return array<string,string>
      */
-    private function validateProfil(string $nomUtilisateur, string $emailUtilisateur): array
+    private function validateProfil($nomUtilisateur, $emailUtilisateur): array
     {
         $erreurs = [];
 

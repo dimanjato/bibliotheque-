@@ -32,7 +32,7 @@ abstract class BaseController
     /**
      * @param Engine<object> $app
      */
-    public function __construct(Engine $app)
+    public function __construct($app)
     {
         $this->app = $app;
         $this->session = new SessionManager();
@@ -136,7 +136,7 @@ abstract class BaseController
      *
      * @param array<string,mixed> $donnees
      */
-    protected function render(string $template, array $donnees = []): void
+    protected function render($template, $donnees = []): void
     {
         $donnees['baseUrl'] = $this->getBaseUrl();
         $donnees['csrfToken'] = $this->session->getCsrfToken();
@@ -150,7 +150,7 @@ abstract class BaseController
         $this->app->render($template, $donnees);
     }
 
-    protected function redirect(string $chemin): void
+    protected function redirect($chemin): void
     {
         $this->app->redirect($chemin);
     }
@@ -158,7 +158,7 @@ abstract class BaseController
     /**
      * Lit un champ POST de facon sure (retourne une chaine vide si absent).
      */
-    protected function getRequestValue(string $nomChamp): string
+    protected function getRequestValue($nomChamp): string
     {
         $donneesRequete = $this->app->request()->data;
 
@@ -172,7 +172,7 @@ abstract class BaseController
     /**
      * Lit un parametre de l'URL (?cle=valeur) de facon sure.
      */
-    protected function getQueryValue(string $nomParametre): string
+    protected function getQueryValue($nomParametre): string
     {
         $donneesUrl = $this->app->request()->query;
 
@@ -186,7 +186,7 @@ abstract class BaseController
     /**
      * Lit un parametre d'URL de type entier (retourne null si absent ou invalide).
      */
-    protected function getQueryInt(string $nomParametre): ?int
+    protected function getQueryInt($nomParametre): ?int
     {
         $valeurUrl = $this->getQueryValue($nomParametre);
 

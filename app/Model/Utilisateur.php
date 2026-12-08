@@ -27,7 +27,7 @@ class Utilisateur
     /** @var PDO */
     private $connexionBaseDonnees;
 
-    public function __construct(PDO $connexionBaseDonnees)
+    public function __construct($connexionBaseDonnees)
     {
         $this->connexionBaseDonnees = $connexionBaseDonnees;
     }
@@ -37,7 +37,7 @@ class Utilisateur
      *
      * Le mot de passe est toujours hache avant l'insertion en base.
      */
-    public function createUtilisateur(string $nomUtilisateur, string $emailUtilisateur, string $motDePasse): int
+    public function createUtilisateur($nomUtilisateur, $emailUtilisateur, $motDePasse): int
     {
         $motDePasseHache = password_hash($motDePasse, PASSWORD_DEFAULT);
         $idRole = $this->getOrCreateRoleId(self::DEFAULT_ROLE_NAME);
@@ -61,7 +61,7 @@ class Utilisateur
     /**
      * @return array<string,mixed>|null
      */
-    public function getUtilisateurByEmail(string $emailUtilisateur): ?array
+    public function getUtilisateurByEmail($emailUtilisateur): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT u.*, r.nom AS role_nom FROM utilisateur u
@@ -77,7 +77,7 @@ class Utilisateur
     /**
      * @return array<string,mixed>|null
      */
-    public function getUtilisateurById(int $idUtilisateur): ?array
+    public function getUtilisateurById($idUtilisateur): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT u.*, r.nom AS role_nom FROM utilisateur u
@@ -95,7 +95,7 @@ class Utilisateur
      *
      * @param array<string,mixed> $utilisateur
      */
-    public function verifyUtilisateurPassword(array $utilisateur, string $motDePasse): bool
+    public function verifyUtilisateurPassword($utilisateur, $motDePasse): bool
     {
         return password_verify($motDePasse, (string) $utilisateur['pwd_hash']);
     }
@@ -103,7 +103,7 @@ class Utilisateur
     /**
      * Remplace le mot de passe par un nouveau (deja hache).
      */
-    public function updateUtilisateurPassword(int $idUtilisateur, string $motDePasse): bool
+    public function updateUtilisateurPassword($idUtilisateur, $motDePasse): bool
     {
         $motDePasseHache = password_hash($motDePasse, PASSWORD_DEFAULT);
 
@@ -121,7 +121,7 @@ class Utilisateur
      * utilisateur avant d'enregistrer le nouveau avec sa date d'expiration
      * (maintenant + 3 minutes).
      */
-    public function createAuthToken(int $idUtilisateur): string
+    public function createAuthToken($idUtilisateur): string
     {
         $codeAuth = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $dateExpiration = date('Y-m-d H:i:s', time() + self::AUTH_TOKEN_LIFETIME_SECONDS);
@@ -143,7 +143,7 @@ class Utilisateur
      *
      * @return array<string,mixed>|null
      */
-    public function getValidAuthToken(int $idUtilisateur, string $codeAuth): ?array
+    public function getValidAuthToken($idUtilisateur, $codeAuth): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT * FROM auth_token WHERE id_utilisateur = ? AND code = ? AND expire_le >= ? LIMIT 1'
@@ -154,7 +154,7 @@ class Utilisateur
         return $authToken === false ? null : $authToken;
     }
 
-    public function deleteAuthToken(int $idUtilisateur): void
+    public function deleteAuthToken($idUtilisateur): void
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'DELETE FROM auth_token WHERE id_utilisateur = ?'
@@ -178,7 +178,7 @@ class Utilisateur
      *
      * @return array<int,array<string,mixed>>
      */
-    public function getUtilisateurs(string $recherche = '', string $statut = ''): array
+    public function getUtilisateurs($recherche = '', $statut = ''): array
     {
         $requeteSql = 'SELECT u.*, r.nom AS role_nom FROM utilisateur u
             INNER JOIN role r ON r.id = u.id_role';
@@ -213,11 +213,11 @@ class Utilisateur
      * Met a jour les informations personnelles d'un membre.
      */
     public function updateUtilisateurProfil(
-        int $idUtilisateur,
-        string $nomUtilisateur,
-        string $emailUtilisateur,
-        string $telephone,
-        string $adresse
+        $idUtilisateur,
+        $nomUtilisateur,
+        $emailUtilisateur,
+        $telephone,
+        $adresse
     ): bool {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'UPDATE utilisateur SET nom = ?, email = ?, telephone = ?, adresse = ? WHERE id = ?'
@@ -235,7 +235,7 @@ class Utilisateur
     /**
      * Change le statut d'un compte: en_attente, actif ou bloque.
      */
-    public function updateUtilisateurStatut(int $idUtilisateur, string $statut, string $motifBlocage = ''): bool
+    public function updateUtilisateurStatut($idUtilisateur, $statut, $motifBlocage = ''): bool
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'UPDATE utilisateur SET statut = ?, motif_blocage = ? WHERE id = ?'
@@ -247,7 +247,7 @@ class Utilisateur
     /**
      * Compte les membres, eventuellement pour un statut donne.
      */
-    public function countUtilisateurs(string $statut = ''): int
+    public function countUtilisateurs($statut = ''): int
     {
         $requeteSql = 'SELECT COUNT(*) FROM utilisateur';
         $valeursParametres = [];
@@ -266,7 +266,7 @@ class Utilisateur
     /**
      * Retourne l'id du role demande, en le creant s'il n'existe pas encore.
      */
-    private function getOrCreateRoleId(string $nomRole): int
+    private function getOrCreateRoleId($nomRole): int
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             'SELECT id FROM role WHERE nom = ? LIMIT 1'
