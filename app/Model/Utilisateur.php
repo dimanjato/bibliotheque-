@@ -43,9 +43,17 @@ class Utilisateur
         $idRole = $this->getOrCreateRoleId(self::DEFAULT_ROLE_NAME);
 
         $requetePreparee = $this->connexionBaseDonnees->prepare(
-            'INSERT INTO utilisateur (nom, email, pwd_hash, id_role) VALUES (?, ?, ?, ?)'
+            'INSERT INTO utilisateur (nom, email, pwd_hash, id_role, statut, date_inscription)
+             VALUES (?, ?, ?, ?, ?, ?)'
         );
-        $requetePreparee->execute([$nomUtilisateur, $emailUtilisateur, $motDePasseHache, $idRole]);
+        $requetePreparee->execute([
+            $nomUtilisateur,
+            $emailUtilisateur,
+            $motDePasseHache,
+            $idRole,
+            'en_attente',
+            date('Y-m-d H:i:s'),
+        ]);
 
         return (int) $this->connexionBaseDonnees->lastInsertId();
     }
@@ -56,7 +64,9 @@ class Utilisateur
     public function getUtilisateurByEmail(string $emailUtilisateur): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
-            'SELECT * FROM utilisateur WHERE email = ? LIMIT 1'
+            'SELECT u.*, r.nom AS role_nom FROM utilisateur u
+             INNER JOIN role r ON r.id = u.id_role
+             WHERE u.email = ? LIMIT 1'
         );
         $requetePreparee->execute([$emailUtilisateur]);
         $utilisateur = $requetePreparee->fetch(PDO::FETCH_ASSOC);
@@ -70,7 +80,9 @@ class Utilisateur
     public function getUtilisateurById(int $idUtilisateur): ?array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
-            'SELECT * FROM utilisateur WHERE id = ? LIMIT 1'
+            'SELECT u.*, r.nom AS role_nom FROM utilisateur u
+             INNER JOIN role r ON r.id = u.id_role
+             WHERE u.id = ? LIMIT 1'
         );
         $requetePreparee->execute([$idUtilisateur]);
         $utilisateur = $requetePreparee->fetch(PDO::FETCH_ASSOC);
@@ -159,6 +171,96 @@ class Utilisateur
             'DELETE FROM auth_token WHERE expire_le < ?'
         );
         $requetePreparee->execute([date('Y-m-d H:i:s')]);
+    }
+
+    /**
+     * Retourne les membres, avec recherche et filtre de statut.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function getUtilisateurs(string $recherche = '', string $statut = ''): array
+    {
+        $requeteSql = 'SELECT u.*, r.nom AS role_nom FROM utilisateur u
+            INNER JOIN role r ON r.id = u.id_role';
+        $conditionsSql = [];
+        $valeursParametres = [];
+
+        if ($recherche !== '') {
+            $conditionsSql[] = '(u.nom LIKE ? OR u.email LIKE ?)';
+            $motifRecherche = '%' . $recherche . '%';
+            $valeursParametres[] = $motifRecherche;
+            $valeursParametres[] = $motifRecherche;
+        }
+
+        if ($statut !== '') {
+            $conditionsSql[] = 'u.statut = ?';
+            $valeursParametres[] = $statut;
+        }
+
+        if ($conditionsSql !== []) {
+            $requeteSql .= ' WHERE ' . implode(' AND ', $conditionsSql);
+        }
+
+        $requeteSql .= ' ORDER BY u.nom ASC';
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare($requeteSql);
+        $requetePreparee->execute($valeursParametres);
+
+        return $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Met a jour les informations personnelles d'un membre.
+     */
+    public function updateUtilisateurProfil(
+        int $idUtilisateur,
+        string $nomUtilisateur,
+        string $emailUtilisateur,
+        string $telephone,
+        string $adresse
+    ): bool {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'UPDATE utilisateur SET nom = ?, email = ?, telephone = ?, adresse = ? WHERE id = ?'
+        );
+
+        return $requetePreparee->execute([
+            $nomUtilisateur,
+            $emailUtilisateur,
+            $telephone,
+            $adresse,
+            $idUtilisateur,
+        ]);
+    }
+
+    /**
+     * Change le statut d'un compte: en_attente, actif ou bloque.
+     */
+    public function updateUtilisateurStatut(int $idUtilisateur, string $statut, string $motifBlocage = ''): bool
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            'UPDATE utilisateur SET statut = ?, motif_blocage = ? WHERE id = ?'
+        );
+
+        return $requetePreparee->execute([$statut, $motifBlocage, $idUtilisateur]);
+    }
+
+    /**
+     * Compte les membres, eventuellement pour un statut donne.
+     */
+    public function countUtilisateurs(string $statut = ''): int
+    {
+        $requeteSql = 'SELECT COUNT(*) FROM utilisateur';
+        $valeursParametres = [];
+
+        if ($statut !== '') {
+            $requeteSql .= ' WHERE statut = ?';
+            $valeursParametres[] = $statut;
+        }
+
+        $requetePreparee = $this->connexionBaseDonnees->prepare($requeteSql);
+        $requetePreparee->execute($valeursParametres);
+
+        return (int) $requetePreparee->fetchColumn();
     }
 
     /**

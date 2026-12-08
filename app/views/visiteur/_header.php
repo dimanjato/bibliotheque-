@@ -5,7 +5,11 @@ $baseUrl = isset($baseUrl) ? (string) $baseUrl : '/';
 $cspNonce = isset($cspNonce) ? (string) $cspNonce : '';
 $estConnecte = isset($estConnecte) ? (bool) $estConnecte : false;
 $nomUtilisateur = isset($nomUtilisateur) ? (string) $nomUtilisateur : '';
+$roleUtilisateur = isset($roleUtilisateur) ? (string) $roleUtilisateur : '';
 $csrfToken = isset($csrfToken) ? (string) $csrfToken : '';
+$urlEspace = in_array($roleUtilisateur, ['Bibliothecaire', 'Administrateur'], true)
+    ? $baseUrl . 'bibliothecaire'
+    : $baseUrl . 'utilisateur';
 $navActive = isset($navActive) ? (string) $navActive : '';
 $flashMessages = isset($flashMessages) && is_array($flashMessages) ? $flashMessages : [];
 ?>
@@ -24,6 +28,7 @@ $flashMessages = isset($flashMessages) && is_array($flashMessages) ? $flashMessa
         <div class="top-right auth-nav">
             <?php if ($estConnecte): ?>
                 <span>Bonjour, <?= escapeView($nomUtilisateur) ?></span>
+                <a class="btn ghost" href="<?= escapeView($urlEspace) ?>">Mon espace</a>
             <?php else: ?>
                 <a class="btn ghost" href="<?= escapeView($baseUrl) ?>connexion">Connexion</a>
                 <a class="btn secondary" href="<?= escapeView($baseUrl) ?>inscription">Inscription</a>
@@ -44,6 +49,7 @@ $flashMessages = isset($flashMessages) && is_array($flashMessages) ? $flashMessa
 
         <div class="nav-label">Compte</div>
         <?php if ($estConnecte): ?>
+            <a class="nav-link" href="<?= escapeView($urlEspace) ?>">⌂ Mon espace</a>
             <form method="post" action="<?= escapeView($baseUrl) ?>deconnexion">
                 <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">
                 <button class="nav-link nav-button" type="submit">↪ Déconnexion</button>

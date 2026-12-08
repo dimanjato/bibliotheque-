@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use DateTimeImmutable;
+
+/**
+ * Validation, retour et annulation des emprunts par le bibliothecaire.
+ */
+class EmpruntGestionController extends BaseController
+{
+    private const ETATS_EXEMPLAIRE = ['neuf', 'bon_etat', 'abime', 'perdu', 'en_reparation'];
+
+    public function index(): void
+    {
+        $statut = $this->getQueryValue('statut');
+        $retard = $this->getQueryInt('retard') === 1;
+        $recherche = $this->getQueryValue('recherche');
+
+        $this->render('bibliothecaire/emprunts', [
+            'titrePage' => 'Gestion des emprunts',
+            'navActive' => 'emprunts',
+            'statut' => $statut,
+            'retard' => $retard,
+            'recherche' => $recherche,
+            'emprunts' => $this->getEmpruntModel()->getAllEmprunts($statut, $retard, $recherche),
+            'dureeEmpruntJours' => $this->getParametreModel()->getEntier('duree_emprunt_jours', 14),
+            'etatsExemplaire' => self::ETATS_EXEMPLAIRE,
+        ]);
+    }
+
+    public function validate(int $idEmprunt): void
+    {
+        if (!$this->hasValidCsrfToken()) {
+            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
+            $this->redirect('/bibliothecaire/emprunts');
+            return;
+        }
+
+        $dureeEmpruntJours = $this->getParametreModel()->getEntier('duree_emprunt_jours', 14);
+
+        if ($this->getEmpruntModel()->validateEmprunt($idEmprunt, $dureeEmpruntJours)) {
+            $this->session->setFlash('success', 'Emprunt valide. Date de retour fixee a ' . $dureeEmpruntJours . ' jours.');
+        } else {
+            $this->session->setFlash('error', 'Validation impossible: emprunt introuvable ou deja traite.');
+        }
+
+        $this->redirect('/bibliothecaire/emprunts');
+    }
+
+    public function returnBook(int $idEmprunt): void
+    {
+        if (!$this->hasValidCsrfToken()) {
+            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
+            $this->redirect('/bibliothecaire/emprunts');
+            return;
+        }
+
+        $etatExemplaire = $this->getRequestValue('etatExemplaire');
+
+        if (!in_array($etatExemplaire, self::ETATS_EXEMPLAIRE, true)) {
+            $this->session->setFlash('error', 'Selectionnez un etat d\'exemplaire valide.');
+            $this->redirect('/bibliothecaire/emprunts');
+            return;
+        }
+
+        $empruntModel = $this->getEmpruntModel();
+        $emprunt = $empruntModel->getEmpruntById($idEmprunt);
+        $tauxPenaliteParJour = $this->getParametreModel()->getDecimal('penalite_par_jour', 0.20);
+        $montantPenalite = $emprunt === null ? 0.0 : $this->calculerMontantPenalite($emprunt, $tauxPenaliteParJour);
+
+        if ($empruntModel->returnEmprunt($idEmprunt, $etatExemplaire, $tauxPenaliteParJour)) {
+            $message = 'Retour enregistre.';
+            if ($montantPenalite > 0) {
+                $message .= ' Penalite appliquee: ' . number_format($montantPenalite, 2, ',', ' ') . ' EUR.';
+            }
+            $this->session->setFlash('success', $message);
+        } else {
+            $this->session->setFlash('error', 'Retour impossible: emprunt introuvable ou non en cours.');
+        }
+
+        $this->redirect('/bibliothecaire/emprunts');
+    }
+
+    public function cancel(int $idEmprunt): void
+    {
+        if (!$this->hasValidCsrfToken()) {
+            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
+            $this->redirect('/bibliothecaire/emprunts');
+            return;
+        }
+
+        if ($this->getEmpruntModel()->cancelEmprunt($idEmprunt)) {
+            $this->session->setFlash('success', 'Emprunt annule.');
+        } else {
+            $this->session->setFlash('error', 'Annulation impossible: emprunt introuvable ou deja cloture.');
+        }
+
+        $this->redirect('/bibliothecaire/emprunts');
+    }
+
+    /**
+     * @param array<string,mixed> $emprunt
+     */
+    private function calculerMontantPenalite(array $emprunt, float $tauxPenaliteParJour): float
+    {
+        $dateRetourPrevue = (string) ($emprunt['date_retour_prevue'] ?? '');
+
+        if ($dateRetourPrevue === '') {
+            return 0.0;
+        }
+
+        $aujourdHui = new DateTimeImmutable('today');
+        $datePrevue = new DateTimeImmutable(substr($dateRetourPrevue, 0, 10));
+
+        if ($aujourdHui <= $datePrevue) {
+            return 0.0;
+        }
+
+        $nombreJoursRetard = (int) $datePrevue->diff($aujourdHui)->days;
+
+        return round($nombreJoursRetard * $tauxPenaliteParJour, 2);
+    }
+}

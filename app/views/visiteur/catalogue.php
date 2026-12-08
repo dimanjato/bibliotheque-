@@ -29,9 +29,24 @@
             <?php endforeach; ?>
         </select>
 
+        <select name="idAuteur" aria-label="Filtrer par auteur">
+            <option value="">Tous les auteurs</option>
+            <?php foreach ($auteurs as $auteur): ?>
+                <option value="<?= (int) $auteur['id'] ?>" <?= ($idAuteur !== null && (int) $auteur['id'] === $idAuteur) ? 'selected' : '' ?>>
+                    <?= escapeView(trim((string) $auteur['prenom'] . ' ' . (string) $auteur['nom'])) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+
+        <select name="disponibilite" aria-label="Filtrer par disponibilité">
+            <option value="">Toutes disponibilités</option>
+            <option value="disponible" <?= $disponibilite === 'disponible' ? 'selected' : '' ?>>Disponible</option>
+            <option value="indisponible" <?= $disponibilite === 'indisponible' ? 'selected' : '' ?>>Indisponible</option>
+        </select>
+
         <button class="btn" type="submit">Rechercher</button>
 
-        <?php if ($recherche !== '' || $idGenre !== null): ?>
+        <?php if ($recherche !== '' || $idGenre !== null || $idAuteur !== null || $disponibilite !== ''): ?>
             <a class="btn ghost" href="<?= escapeView($baseUrl) ?>catalogue">Réinitialiser</a>
         <?php endif; ?>
     </form>

@@ -1,0 +1,104 @@
+<?php require __DIR__ . '/../espace/_header.php'; ?>
+
+<div class="page-head">
+    <div>
+        <h1>Mes emprunts</h1>
+        <p class="sub">Suivez vos demandes, prolongez un emprunt ou annulez une demande en attente.</p>
+    </div>
+    <a class="btn ghost" href="<?= escapeView($baseUrl) ?>catalogue">← Catalogue</a>
+</div>
+
+<?php renderFlashMessages($flashMessages); ?>
+
+<section class="panel">
+    <h2>En cours et en attente</h2>
+
+    <?php if ($empruntsEnCours === []): ?>
+        <p class="empty-state">Aucun emprunt actif.</p>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Exemplaire</th>
+                        <th>Statut</th>
+                        <th>Échéance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($empruntsEnCours as $emprunt): ?>
+                        <?php $peutProlonger = $emprunt['statut'] === 'en_cours' && (int) $emprunt['nombre_renouvellements'] < (int) $maxRenouvellements; ?>
+                        <tr>
+                            <td>
+                                <a href="<?= escapeView($baseUrl) ?>catalogue/<?= (int) $emprunt['id_livre'] ?>">
+                                    <?= escapeView((string) $emprunt['titre']) ?>
+                                </a>
+                                <span class="muted"><?= escapeView(getAuteurNomComplet($emprunt)) ?></span>
+                            </td>
+                            <td><?= escapeView((string) ($emprunt['code_inventaire'] ?? '—')) ?></td>
+                            <td><?php renderStatutEmprunt((string) $emprunt['statut']); ?></td>
+                            <td><?= escapeView(formatDateFr($emprunt['date_retour_prevue'] ?? null)) ?></td>
+                            <td>
+                                <div class="actions-row">
+                                    <?php if ($peutProlonger): ?>
+                                        <form method="post" action="<?= escapeView($baseUrl) ?>utilisateur/emprunts/<?= (int) $emprunt['id'] ?>/prolonger">
+                                            <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">
+                                            <button class="btn secondary small" type="submit">Prolonger</button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if ($emprunt['statut'] === 'en_attente'): ?>
+                                        <form method="post" action="<?= escapeView($baseUrl) ?>utilisateur/emprunts/<?= (int) $emprunt['id'] ?>/annuler"
+                                              onsubmit="return confirm('Annuler cette demande d\\'emprunt ?');">
+                                            <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">
+                                            <button class="btn ghost small" type="submit">Annuler</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+
+<section class="panel">
+    <h2>Historique</h2>
+
+    <?php if ($historique === []): ?>
+        <p class="empty-state">Aucun historique disponible.</p>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Statut</th>
+                        <th>Retour effectif</th>
+                        <th>Pénalité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($historique as $emprunt): ?>
+                        <tr>
+                            <td>
+                                <a href="<?= escapeView($baseUrl) ?>catalogue/<?= (int) $emprunt['id_livre'] ?>">
+                                    <?= escapeView((string) $emprunt['titre']) ?>
+                                </a>
+                            </td>
+                            <td><?php renderStatutEmprunt((string) $emprunt['statut']); ?></td>
+                            <td><?= escapeView(formatDateFr($emprunt['date_retour_effective'] ?? null)) ?></td>
+                            <td><?= escapeView(formatMontant((float) ($emprunt['penalite'] ?? 0))) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+
+<?php require __DIR__ . '/../espace/_footer.php'; ?>

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Avis;
+use App\Model\Emprunt;
+use App\Model\Favori;
 use App\Model\Livre;
+use App\Model\Parametre;
 use App\Model\Utilisateur;
 use App\Utils\SessionManager;
 use flight\Engine;
@@ -45,6 +49,22 @@ abstract class BaseController
     }
 
     /**
+     * Retourne l'utilisateur connecte depuis la session, ou null.
+     *
+     * @return array<string,mixed>|null
+     */
+    protected function getConnectedUtilisateur(): ?array
+    {
+        $idUtilisateur = $this->session->getConnectedUtilisateurId();
+
+        if ($idUtilisateur === null) {
+            return null;
+        }
+
+        return $this->getUtilisateurModel()->getUtilisateurById($idUtilisateur);
+    }
+
+    /**
      * Construit le modele Livre avec la connexion PDO partagee.
      */
     protected function getLivreModel(): Livre
@@ -53,6 +73,50 @@ abstract class BaseController
         $connexionBaseDonnees = $this->app->db();
 
         return new Livre($connexionBaseDonnees);
+    }
+
+    /**
+     * Construit le modele Emprunt avec la connexion PDO partagee.
+     */
+    protected function getEmpruntModel(): Emprunt
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Emprunt($connexionBaseDonnees);
+    }
+
+    /**
+     * Construit le modele Favori avec la connexion PDO partagee.
+     */
+    protected function getFavoriModel(): Favori
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Favori($connexionBaseDonnees);
+    }
+
+    /**
+     * Construit le modele Avis avec la connexion PDO partagee.
+     */
+    protected function getAvisModel(): Avis
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Avis($connexionBaseDonnees);
+    }
+
+    /**
+     * Construit le modele Parametre avec la connexion PDO partagee.
+     */
+    protected function getParametreModel(): Parametre
+    {
+        /** @var PDO $connexionBaseDonnees */
+        $connexionBaseDonnees = $this->app->db();
+
+        return new Parametre($connexionBaseDonnees);
     }
 
     /**
@@ -68,6 +132,8 @@ abstract class BaseController
         $donnees['cspNonce'] = (string) $this->app->get('csp_nonce');
         $donnees['estConnecte'] = $this->session->hasConnectedUtilisateur();
         $donnees['nomUtilisateur'] = $this->session->getConnectedUtilisateurName();
+        $donnees['roleUtilisateur'] = $this->session->getConnectedUtilisateurRoleName();
+        $donnees['statutUtilisateur'] = $this->session->getConnectedUtilisateurStatut();
 
         $this->app->render($template, $donnees);
     }

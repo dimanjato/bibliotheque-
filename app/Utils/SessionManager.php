@@ -17,6 +17,9 @@ final class SessionManager
     private const CSRF_KEY = 'csrf_token';
     private const USER_ID_KEY = 'utilisateur_id';
     private const USER_NAME_KEY = 'utilisateur_nom';
+    private const USER_ROLE_ID_KEY = 'utilisateur_role_id';
+    private const USER_ROLE_NAME_KEY = 'utilisateur_role_nom';
+    private const USER_STATUS_KEY = 'utilisateur_statut';
 
     public function __construct()
     {
@@ -144,13 +147,31 @@ final class SessionManager
     }
 
     /**
-     * Enregistre l'utilisateur connecte en session.
+     * Enregistre l'utilisateur connecte et ses droits en session.
      */
-    public function loginUtilisateur(int $idUtilisateur, string $nomUtilisateur): void
-    {
+    public function loginUtilisateur(
+        int $idUtilisateur,
+        string $nomUtilisateur,
+        int $idRole,
+        string $nomRole,
+        string $statut
+    ): void {
         $this->regenerate();
         $this->set(self::USER_ID_KEY, $idUtilisateur);
         $this->set(self::USER_NAME_KEY, $nomUtilisateur);
+        $this->set(self::USER_ROLE_ID_KEY, $idRole);
+        $this->set(self::USER_ROLE_NAME_KEY, $nomRole);
+        $this->set(self::USER_STATUS_KEY, $statut);
+    }
+
+    public function setConnectedUtilisateurName(string $nomUtilisateur): void
+    {
+        $this->set(self::USER_NAME_KEY, $nomUtilisateur);
+    }
+
+    public function setConnectedUtilisateurStatut(string $statut): void
+    {
+        $this->set(self::USER_STATUS_KEY, $statut);
     }
 
     public function logoutUtilisateur(): void
@@ -173,5 +194,29 @@ final class SessionManager
     public function getConnectedUtilisateurName(): string
     {
         return (string) $this->get(self::USER_NAME_KEY, '');
+    }
+
+    public function getConnectedUtilisateurRoleId(): ?int
+    {
+        $idRole = $this->get(self::USER_ROLE_ID_KEY);
+
+        return $idRole === null ? null : (int) $idRole;
+    }
+
+    public function getConnectedUtilisateurRoleName(): string
+    {
+        return (string) $this->get(self::USER_ROLE_NAME_KEY, '');
+    }
+
+    public function getConnectedUtilisateurStatut(): string
+    {
+        return (string) $this->get(self::USER_STATUS_KEY, 'en_attente');
+    }
+
+    public function hasConnectedUtilisateurRole(string ...$nomsRolesAutorises): bool
+    {
+        $nomRole = $this->getConnectedUtilisateurRoleName();
+
+        return $nomRole !== '' && in_array($nomRole, $nomsRolesAutorises, true);
     }
 }

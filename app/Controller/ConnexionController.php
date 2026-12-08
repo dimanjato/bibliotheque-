@@ -57,9 +57,24 @@ class ConnexionController extends BaseController
             return;
         }
 
-        $this->session->loginUtilisateur((int) $utilisateur['id'], (string) $utilisateur['nom']);
+        $nomRole = (string) $utilisateur['role_nom'];
+
+        $this->session->loginUtilisateur(
+            (int) $utilisateur['id'],
+            (string) $utilisateur['nom'],
+            (int) $utilisateur['id_role'],
+            $nomRole,
+            (string) $utilisateur['statut']
+        );
+
         $this->session->setFlash('success', 'Connexion reussie. Bienvenue ' . $utilisateur['nom'] . ' !');
-        $this->redirect('/');
+
+        if (in_array($nomRole, ['Bibliothecaire', 'Administrateur'], true)) {
+            $this->redirect('/bibliothecaire');
+            return;
+        }
+
+        $this->redirect('/utilisateur');
     }
 
     /**

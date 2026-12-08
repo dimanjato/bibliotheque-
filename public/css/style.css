@@ -60,3 +60,58 @@ table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;
 .info-list li:last-child{border-bottom:0}
 .info-text{line-height:1.7;font-size:14px;margin:0 0 14px}
 @media(max-width:900px){.info-grid{grid-template-columns:1fr}}
+
+/* Espaces membre et bibliothecaire */
+.btn.small{padding:7px 10px;font-size:12px}
+.pill.blue{background:#e8f1ff;color:#2865b5}
+.pill.gray{background:#eef1f6;color:#5f6b7d}
+.muted{color:var(--muted);font-size:12px}
+.table .muted{display:block;margin-top:3px}
+.empty-state{color:var(--muted);font-size:14px;margin:0;padding:18px 0;text-align:center}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 5px 18px #1e325009;display:grid;gap:6px}
+.stat-card.warning{border-color:#f0d3a8;background:#fffaf2}
+.stat-value{font-size:28px;font-weight:750;color:var(--navy);line-height:1.1}
+.stat-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0}
+.filters>div{display:grid;gap:6px;min-width:160px;flex:1}
+.filters label{font-size:12px;font-weight:650;color:var(--muted)}
+.filters input,.filters select{width:100%;border:1px solid #dce2ec;border-radius:10px;padding:10px 12px;background:#fff;color:var(--text)}
+.filters .btn{margin-bottom:1px}
+.checkbox{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);font-weight:600}
+.checkbox input{width:auto}
+.form{display:grid;gap:12px}
+.form label{font-size:13px;font-weight:650}
+.form input,.form select,.form textarea{width:100%;border:1px solid #dce2ec;border-radius:10px;padding:11px 12px;background:#fff;color:var(--text);font:inherit}
+.form textarea{resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row>div{display:grid;gap:6px}
+.two-columns{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.definition-list{display:grid;grid-template-columns:150px 1fr;gap:9px 14px;margin:0;font-size:14px}
+.definition-list dt{color:var(--muted);font-weight:650}
+.definition-list dd{margin:0}
+.danger-zone{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.book-card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.book-cover{width:100%;height:180px;border-radius:10px;background:linear-gradient(145deg,#29486b,#6b8fb5);display:flex;align-items:center;justify-content:center;color:white;font-size:40px;overflow:hidden}
+.book-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.book-card .book-body h3{font-size:16px;margin:0 0 4px}
+.book-card .book-body p{margin:3px 0;font-size:13px;color:var(--muted)}
+.book-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inline-form{display:flex;gap:6px;align-items:center;margin:0}
+.inline-form select{border:1px solid #dce2ec;border-radius:8px;padding:6px 8px;background:#fff;font-size:12px}
+.exemplaire-list{display:grid;gap:12px;margin-top:16px}
+.exemplaire-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:#fafbfe;border:1px solid var(--line);border-radius:12px;padding:12px}
+.exemplaire-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;flex:1}
+.exemplaire-form>div{display:grid;gap:4px}
+.exemplaire-form label{font-size:11px;font-weight:650;color:var(--muted)}
+.exemplaire-form input,.exemplaire-form select{border:1px solid #dce2ec;border-radius:8px;padding:8px 9px;background:#fff;font-size:12px}
+.avis-list{display:grid;gap:12px}
+.avis-item{border-bottom:1px solid var(--line);padding-bottom:12px}
+.avis-item:last-child{border-bottom:0;padding-bottom:0}
+.avis-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.avis-stars{color:#d69e2e;letter-spacing:1px}
+.separator{border:0;border-top:1px solid var(--line);margin:20px 0}
+.detail-action{margin:12px 0}
+@media(max-width:900px){.two-columns{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr}.definition-list{grid-template-columns:1fr}.exemplaire-row{align-items:stretch}.exemplaire-form{flex-direction:column;align-items:stretch}}

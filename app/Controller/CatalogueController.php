@@ -17,6 +17,8 @@ class CatalogueController extends BaseController
     {
         $recherche = $this->getQueryValue('recherche');
         $idGenre = $this->getQueryInt('idGenre');
+        $idAuteur = $this->getQueryInt('idAuteur');
+        $disponibilite = $this->getQueryValue('disponibilite');
 
         $livreModel = $this->getLivreModel();
 
@@ -25,8 +27,11 @@ class CatalogueController extends BaseController
             'navActive' => 'catalogue',
             'recherche' => $recherche,
             'idGenre' => $idGenre,
-            'livres' => $livreModel->getLivres($recherche, $idGenre),
+            'idAuteur' => $idAuteur,
+            'disponibilite' => $disponibilite,
+            'livres' => $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite),
             'genres' => $livreModel->getGenres(),
+            'auteurs' => $livreModel->getAuteurs(),
         ]);
     }
 
@@ -42,10 +47,31 @@ class CatalogueController extends BaseController
             return;
         }
 
+        $idUtilisateur = $this->session->getConnectedUtilisateurId();
+        $utilisateurConnecte = $this->getConnectedUtilisateur();
+        $estConnecte = $idUtilisateur !== null;
+        $avisModel = $this->getAvisModel();
+        $favoriModel = $this->getFavoriModel();
+        $empruntModel = $this->getEmpruntModel();
+
+        $estFavori = $estConnecte && $favoriModel->isFavori($idUtilisateur, $idLivre);
+        $aDejaEmprunte = $estConnecte && $empruntModel->hasOpenEmpruntForLivre($idUtilisateur, $idLivre);
+        $compteActif = ($utilisateurConnecte['statut'] ?? '') === 'actif';
+        $nombreDisponibles = (int) ($livre['nombre_disponibles'] ?? 0);
+
         $this->render('visiteur/livre-detail', [
             'titrePage' => (string) $livre['titre'],
             'navActive' => 'catalogue',
             'livre' => $livre,
+            'avis' => $avisModel->getAvisByLivre($idLivre),
+            'moyenneNotes' => $avisModel->getMoyenneNoteByLivre($idLivre),
+            'avisUtilisateur' => $estConnecte
+                ? $avisModel->getAvisByUtilisateurAndLivre($idUtilisateur, $idLivre)
+                : null,
+            'estFavori' => $estFavori,
+            'aDejaEmprunte' => $aDejaEmprunte,
+            'peutEmprunter' => $estConnecte && $compteActif && $nombreDisponibles > 0 && !$aDejaEmprunte,
+            'nombreDisponibles' => $nombreDisponibles,
         ]);
     }
 }
