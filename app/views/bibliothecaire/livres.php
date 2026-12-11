@@ -5,7 +5,10 @@
         <h1>Livres &amp; exemplaires</h1>
         <p class="sub">Recherchez, filtrez et gérez le fonds documentaire.</p>
     </div>
-    <a class="btn" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres/nouveau">＋ Ajouter un livre</a>
+    <div class="actions-row">
+        <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres/corbeille">Corbeille</a>
+        <a class="btn" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres/nouveau">＋ Ajouter un livre</a>
+    </div>
 </div>
 
 <?php renderFlashMessages($flashMessages); ?>

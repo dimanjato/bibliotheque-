@@ -41,6 +41,7 @@ class Livre
         $sql = self::BASE_LIVRE_SQL;
         $params = [];
 
+        $sql .= ' WHERE ' . $this->conditionLivreActif();
         $sql .= $this->buildFiltreRecherche($recherche, $params);
         $sql .= $this->buildFiltreEgalite('l.id_genre', $idGenre, $params);
         $sql .= $this->buildFiltreEgalite('l.id_auteur', $idAuteur, $params);
@@ -53,7 +54,9 @@ class Livre
 
     public function getLivreById($idLivre): ?array
     {
-        $sql = self::BASE_LIVRE_SQL . ' WHERE l.id = ? LIMIT 1';
+        $sql = self::BASE_LIVRE_SQL
+            . ' WHERE ' . $this->conditionLivreActif()
+            . ' AND l.id = ? LIMIT 1';
         $livre = $this->fetchOne($sql, [$idLivre]);
 
         if ($livre === null) {
@@ -65,7 +68,9 @@ class Livre
 
     public function getLivresRecents($limite): array
     {
-        $sql = self::BASE_LIVRE_SQL . ' ORDER BY l.id DESC LIMIT ?';
+        $sql = self::BASE_LIVRE_SQL
+            . ' WHERE ' . $this->conditionLivreActif()
+            . ' ORDER BY l.id DESC LIMIT ?';
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(1, $limite, PDO::PARAM_INT);
         $stmt->execute();
@@ -75,7 +80,9 @@ class Livre
 
     public function countLivres(): int
     {
-        return $this->fetchCount('SELECT COUNT(*) FROM livre');
+        return $this->fetchCount(
+            'SELECT COUNT(*) FROM livre l WHERE ' . $this->conditionLivreActif()
+        );
     }
 
     public function createLivre(
@@ -157,13 +164,14 @@ class Livre
             return false;
         }
 
+        if ($this->getLivreById($idLivre) === null) {
+            return false;
+        }
+
         $this->db->beginTransaction();
 
         try {
-            $this->getFavoriModel()->deleteByLivre($idLivre);
-            $this->getAvisModel()->deleteByLivre($idLivre);
-            $this->getExemplaireModel()->deleteByLivre($idLivre);
-            $this->execute('DELETE FROM livre WHERE id = ?', [$idLivre]);
+            $this->ajouterEtatLivre($idLivre, 'Supprime', 'Suppression depuis la gestion du catalogue');
             $this->db->commit();
 
             return true;
@@ -171,6 +179,113 @@ class Livre
             $this->db->rollBack();
             throw $exception;
         }
+    }
+
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public function getLivresSupprimes(): array
+    {
+        $sql = self::BASE_LIVRE_SQL
+            . ' WHERE NOT EXISTS (
+                SELECT 1
+                FROM livre_etat le_verif
+                JOIN etat_livre el_verif ON el_verif.id = le_verif.id_etat
+                WHERE le_verif.id_livre = l.id
+                  AND le_verif.id = (
+                      SELECT MAX(le_max.id)
+                      FROM livre_etat le_max
+                      WHERE le_max.id_livre = l.id
+                  )
+                  AND el_verif.libelle = \'Actif\'
+            )
+            AND EXISTS (
+                SELECT 1
+                FROM livre_etat le_supprime
+                JOIN etat_livre el_supprime ON el_supprime.id = le_supprime.id_etat
+                WHERE le_supprime.id_livre = l.id
+                  AND le_supprime.id = (
+                      SELECT MAX(le_max.id)
+                      FROM livre_etat le_max
+                      WHERE le_max.id_livre = l.id
+                  )
+                  AND el_supprime.libelle = \'Supprime\'
+            )
+            ORDER BY l.titre ASC';
+
+        return $this->fetchAll($sql);
+    }
+
+    public function restaurerLivre($idLivre): bool
+    {
+        $livreSupprime = $this->fetchOne(
+            'SELECT l.id
+             FROM livre l
+             WHERE l.id = ?
+               AND EXISTS (
+                   SELECT 1
+                   FROM livre_etat le
+                   JOIN etat_livre el ON el.id = le.id_etat
+                   WHERE le.id_livre = l.id
+                     AND le.id = (
+                         SELECT MAX(le_max.id)
+                         FROM livre_etat le_max
+                         WHERE le_max.id_livre = l.id
+                     )
+                     AND el.libelle = \'Supprime\'
+               )
+             LIMIT 1',
+            [$idLivre]
+        );
+
+        if ($livreSupprime === null) {
+            return false;
+        }
+
+        $this->db->beginTransaction();
+
+        try {
+            $this->ajouterEtatLivre($idLivre, 'Actif', 'Restauration depuis la corbeille');
+            $this->db->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            $this->db->rollBack();
+            throw $exception;
+        }
+    }
+
+    private function conditionLivreActif(): string
+    {
+        return "NOT EXISTS (
+            SELECT 1
+            FROM livre_etat le
+            JOIN etat_livre el ON el.id = le.id_etat
+            WHERE le.id_livre = l.id
+              AND le.id = (
+                  SELECT MAX(le_max.id)
+                  FROM livre_etat le_max
+                  WHERE le_max.id_livre = l.id
+              )
+              AND el.libelle = 'Supprime'
+        )";
+    }
+
+    private function ajouterEtatLivre($idLivre, $nomEtat, $raison): void
+    {
+        $etat = $this->fetchOne(
+            'SELECT id FROM etat_livre WHERE libelle = ? LIMIT 1',
+            [$nomEtat]
+        );
+
+        if ($etat === null) {
+            throw new RuntimeException('Etat de livre introuvable: ' . $nomEtat);
+        }
+
+        $this->execute(
+            'INSERT INTO livre_etat (id_livre, daty, id_etat, raison) VALUES (?, ?, ?, ?)',
+            [$idLivre, date('Y-m-d H:i:s'), (int) $etat['id'], $raison]
+        );
     }
 
     private function enrichirEtFiltrerLivres(
@@ -268,7 +383,7 @@ class Livre
         $motif = '%' . $recherche . '%';
         array_push($params, $motif, $motif, $motif);
 
-        return $this->prefixClause($params, '(l.titre LIKE ? OR a.nom LIKE ? OR a.prenom LIKE ?)', 3);
+        return ' AND (l.titre LIKE ? OR a.nom LIKE ? OR a.prenom LIKE ?)';
     }
 
     private function buildFiltreEgalite($colonne, $valeur, &$params): string
@@ -278,13 +393,7 @@ class Livre
         }
 
         $params[] = $valeur;
-
-        return $this->prefixClause($params, $colonne . ' = ?', 1);
-    }
-
-    private function prefixClause($params, $condition, $addedCount): string
-    {
-        return (count($params) === $addedCount ? ' WHERE ' : ' AND ') . $condition;
+        return ' AND ' . $colonne . ' = ?';
     }
 
     private function getRayonModel(): Rayon

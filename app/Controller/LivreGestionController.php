@@ -62,6 +62,36 @@ class LivreGestionController extends BaseController
         ]);
     }
 
+    public function corbeille(): void
+    {
+        $livres = $this->getLivreModel()->getLivresSupprimes();
+
+        $this->render('bibliothecaire/corbeille-livres', [
+            'titrePage' => 'Corbeille des livres',
+            'navActive' => 'livres',
+            'livres' => $livres,
+        ]);
+    }
+
+    public function restaurer(string $idLivre): void
+    {
+        $idLivre = (int) $idLivre;
+
+        if (!$this->hasValidCsrfToken()) {
+            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
+            $this->redirect('/bibliothecaire/livres/corbeille');
+            return;
+        }
+
+        if ($this->getLivreModel()->restaurerLivre($idLivre)) {
+            $this->session->setFlash('success', 'Livre restaure.');
+        } else {
+            $this->session->setFlash('error', 'Restauration impossible: ce livre n’est pas dans la corbeille.');
+        }
+
+        $this->redirect('/bibliothecaire/livres/corbeille');
+    }
+
     public function createForm(): void
     {
         $this->renderLivreForm(null, [], $this->getReferentielSelectionne());
@@ -210,7 +240,7 @@ class LivreGestionController extends BaseController
         }
 
         if ($this->getLivreModel()->deleteLivre($idLivre)) {
-            $this->session->setFlash('success', 'Livre supprime.');
+            $this->session->setFlash('success', 'Livre place dans la corbeille.');
         } else {
             $this->session->setFlash('error', 'Suppression impossible: ce livre possede un historique d\'emprunts.');
         }

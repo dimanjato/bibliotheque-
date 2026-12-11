@@ -113,7 +113,7 @@ $actionFormulaire = $estModification
     <?php if ($estModification): ?>
         <form method="post" action="<?= escapeView($baseUrl) ?>bibliothecaire/livres/<?= (int) $livre['id'] ?>/supprimer"
               class="danger-zone"
-              onsubmit="return confirm('Supprimer définitivement ce livre ?');">
+              onsubmit="return confirm('Mettre ce livre dans la corbeille ?');">
             <input type="hidden" name="csrf_token" value="<?= escapeView($csrfToken) ?>">
             <button class="btn danger" type="submit">Supprimer ce livre</button>
         </form>

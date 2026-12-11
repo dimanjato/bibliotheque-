@@ -112,6 +112,8 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
     // L'administrateur peut gerer le catalogue, mais pas les operations de pret.
     $router->group('/bibliothecaire', function (Router $router) {
         $router->get('/livres', [LivreGestionController::class, 'index']);
+        $router->get('/livres/corbeille', [LivreGestionController::class, 'corbeille']);
+        $router->post('/livres/@idLivre:[0-9]+/restaurer', [LivreGestionController::class, 'restaurer']);
         $router->get('/livres/nouveau', [LivreGestionController::class, 'createForm']);
         $router->post('/livres', [LivreGestionController::class, 'create']);
         $router->get('/livres/@idLivre:[0-9]+/modifier', [LivreGestionController::class, 'editForm']);
