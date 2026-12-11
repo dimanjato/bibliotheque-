@@ -20,4 +20,42 @@ class AdminController extends BaseController
             'livresLesPlusEmpruntes' => $administrationModel->getLivresLesPlusEmpruntes(),
         ]);
     }
+
+    public function corbeilleLivres(): void
+    {
+        $livreModel = $this->getLivreModel();
+
+        $this->render('admin/corbeille-livres', [
+            'titrePage' => 'Corbeille définitive des livres',
+            'navActive' => 'corbeille-admin',
+            'livresSupprimes' => $livreModel->getLivresSupprimes(),
+            'journalSuppressions' => $livreModel->getJournalSuppressionsLivres(),
+        ]);
+    }
+
+    public function supprimerDefinitivementLivre(string $idLivre): void
+    {
+        $idLivre = (int) $idLivre;
+
+        if (!$this->hasValidCsrfToken()) {
+            $this->session->setFlash('error', 'Session expiree, merci de reessayer.');
+            $this->redirect('/admin/livres/corbeille');
+            return;
+        }
+
+        $idAdministrateur = $this->session->getConnectedUtilisateurId();
+
+        if ($idAdministrateur === null
+            || !$this->getLivreModel()->supprimerDefinitivementLivre($idLivre, $idAdministrateur)) {
+            $this->session->setFlash(
+                'error',
+                'Suppression definitive impossible: le livre est introuvable, encore actif ou utilise par un emprunt.'
+            );
+            $this->redirect('/admin/livres/corbeille');
+            return;
+        }
+
+        $this->session->setFlash('success', 'Livre supprime definitivement. L’action a ete ajoutee au journal.');
+        $this->redirect('/admin/livres/corbeille');
+    }
 }

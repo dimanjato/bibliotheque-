@@ -255,6 +255,76 @@ class Livre
         }
     }
 
+    public function supprimerDefinitivementLivre($idLivre, $idAdministrateur): bool
+    {
+        $livresSupprimes = $this->getLivresSupprimes();
+        $livre = null;
+
+        foreach ($livresSupprimes as $livreSupprime) {
+            if ((int) $livreSupprime['id'] === (int) $idLivre) {
+                $livre = $livreSupprime;
+                break;
+            }
+        }
+
+        if ($livre === null || $this->getEmpruntModel()->hasEmpruntsByLivre($idLivre)) {
+            return false;
+        }
+
+        $auteur = trim(
+            (string) ($livre['auteur_prenom'] ?? '')
+            . ' '
+            . (string) ($livre['auteur_nom'] ?? '')
+        );
+
+        $this->db->beginTransaction();
+
+        try {
+            $this->execute(
+                'INSERT INTO journal_suppression_livre
+                 (id_livre_original, titre, auteur, id_administrateur, date_suppression, raison)
+                 VALUES (?, ?, ?, ?, ?, ?)',
+                [
+                    (int) $idLivre,
+                    (string) $livre['titre'],
+                    $auteur,
+                    $idAdministrateur > 0 ? $idAdministrateur : null,
+                    date('Y-m-d H:i:s'),
+                    'Suppression definitive par un administrateur',
+                ]
+            );
+
+            $this->execute('DELETE FROM livre_etat WHERE id_livre = ?', [$idLivre]);
+            $this->execute('DELETE FROM favori WHERE id_livre = ?', [$idLivre]);
+            $this->execute('DELETE FROM avis WHERE id_livre = ?', [$idLivre]);
+            $this->execute('DELETE FROM exemplaire WHERE id_livre = ?', [$idLivre]);
+            $this->execute('DELETE FROM livre WHERE id = ?', [$idLivre]);
+
+            $this->db->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            $this->db->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public function getJournalSuppressionsLivres(): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT j.*, u.nom AS administrateur_nom
+             FROM journal_suppression_livre j
+             LEFT JOIN utilisateur u ON u.id = j.id_administrateur
+             ORDER BY j.date_suppression DESC, j.id DESC'
+        );
+        $requete->execute();
+
+        return $requete->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     private function conditionLivreActif(): string
     {
         return "NOT EXISTS (

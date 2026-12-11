@@ -5,6 +5,8 @@ PRAGMA foreign_keys = ON;
 DROP TABLE IF EXISTS avis;
 DROP TABLE IF EXISTS favori;
 DROP TABLE IF EXISTS exemplaire;
+DROP TABLE IF EXISTS livre_etat;
+DROP TABLE IF EXISTS journal_suppression_livre;
 DROP TABLE IF EXISTS auth_token;
 DROP TABLE IF EXISTS emprunt_livre;
 DROP TABLE IF EXISTS emprunt;
@@ -105,6 +107,24 @@ CREATE TABLE emprunt (
     date_retour_effective TEXT,
     FOREIGN KEY (id_livre) REFERENCES livre(id),
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+);
+
+CREATE TABLE livre_etat (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_livre INTEGER NOT NULL REFERENCES livre(id),
+    daty TEXT NOT NULL,
+    id_etat INTEGER NOT NULL REFERENCES etat_livre(id),
+    raison TEXT
+);
+
+CREATE TABLE journal_suppression_livre (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_livre_original INTEGER NOT NULL,
+    titre TEXT NOT NULL,
+    auteur TEXT,
+    id_administrateur INTEGER,
+    date_suppression TEXT NOT NULL,
+    raison TEXT
 );
 
 -- TABLE EMPRUNT_MAX

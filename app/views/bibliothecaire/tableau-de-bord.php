@@ -99,6 +99,7 @@
         <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts?statut=en_attente">Valider les demandes</a>
         <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts?retard=1">Voir les retards</a>
         <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/membres?statut=en_attente">Valider les inscriptions</a>
+        <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres/corbeille">Ouvrir la corbeille</a>
     </div>
 </section>
 

@@ -127,6 +127,8 @@ $router->group('', function (Router $router) use ($filtreUtilisateur, $filtreBib
     // Espace administrateur: comptes staff, regles et referentiels.
     $router->group('/admin', function (Router $router) {
         $router->get('', [AdminController::class, 'index']);
+        $router->get('/livres/corbeille', [AdminController::class, 'corbeilleLivres']);
+        $router->post('/livres/@idLivre:[0-9]+/supprimer-definitivement', [AdminController::class, 'supprimerDefinitivementLivre']);
 
         $router->get('/comptes', [AdminCompteController::class, 'index']);
         $router->post('/comptes', [AdminCompteController::class, 'create']);

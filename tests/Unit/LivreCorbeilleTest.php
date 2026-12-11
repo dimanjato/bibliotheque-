@@ -23,6 +23,10 @@ class LivreCorbeilleTest extends TestCase
              CREATE TABLE genre (id INTEGER PRIMARY KEY, nom TEXT);
              CREATE TABLE editeur (id INTEGER PRIMARY KEY, nom TEXT);
              CREATE TABLE rayon (id INTEGER PRIMARY KEY, nom TEXT);
+             CREATE TABLE utilisateur (id INTEGER PRIMARY KEY, nom TEXT);
+             CREATE TABLE favori (id INTEGER PRIMARY KEY, id_livre INTEGER);
+             CREATE TABLE avis (id INTEGER PRIMARY KEY, id_livre INTEGER);
+             CREATE TABLE exemplaire (id INTEGER PRIMARY KEY, id_livre INTEGER);
              CREATE TABLE livre (
                  id INTEGER PRIMARY KEY,
                  titre TEXT,
@@ -44,9 +48,19 @@ class LivreCorbeilleTest extends TestCase
                  id_etat INTEGER NOT NULL,
                  raison TEXT
              );
+             CREATE TABLE journal_suppression_livre (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 id_livre_original INTEGER NOT NULL,
+                 titre TEXT NOT NULL,
+                 auteur TEXT,
+                 id_administrateur INTEGER,
+                 date_suppression TEXT NOT NULL,
+                 raison TEXT
+             );
              INSERT INTO auteur (id, nom, prenom) VALUES (1, 'Auteur', 'Test');
              INSERT INTO genre (id, nom) VALUES (1, 'Roman');
              INSERT INTO rayon (id, nom) VALUES (1, 'Rayon A');
+             INSERT INTO utilisateur (id, nom) VALUES (1, 'Administrateur Test');
              INSERT INTO livre (id, titre, annee_pub, id_auteur, id_genre, id_rayon)
              VALUES (1, 'Livre test', 2020, 1, 1, 1);
              INSERT INTO etat_livre (libelle) VALUES ('Actif');
@@ -66,5 +80,20 @@ class LivreCorbeilleTest extends TestCase
         self::assertTrue($this->livreModel->restaurerLivre(1));
         self::assertSame(1, count($this->livreModel->getLivres()));
         self::assertSame([], $this->livreModel->getLivresSupprimes());
+    }
+
+    public function testDefinitiveDeletionRemovesBookAndWritesJournal(): void
+    {
+        self::assertTrue($this->livreModel->deleteLivre(1));
+        self::assertTrue($this->livreModel->supprimerDefinitivementLivre(1, 1));
+
+        self::assertSame(0, (int) $this->connexion->query(
+            'SELECT COUNT(*) FROM livre WHERE id = 1'
+        )->fetchColumn());
+
+        $journal = $this->livreModel->getJournalSuppressionsLivres();
+        self::assertCount(1, $journal);
+        self::assertSame('Livre test', $journal[0]['titre']);
+        self::assertSame('Administrateur Test', $journal[0]['administrateur_nom']);
     }
 }

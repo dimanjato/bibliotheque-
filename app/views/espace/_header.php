@@ -49,10 +49,12 @@ $estStaff = $estBibliothecaire || $estAdministrateur;
             <a class="nav-link <?= $navActive === 'regles' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>admin/regles">⚙ Règles de prêt</a>
             <a class="nav-link <?= $navActive === 'catalogue-administration' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>admin/catalogue">▤ Catégories et rayons</a>
             <a class="nav-link <?= $navActive === 'livres' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres">▤ Livres &amp; exemplaires</a>
+            <a class="nav-link <?= $navActive === 'corbeille-admin' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>admin/livres/corbeille">🗑 Corbeille définitive</a>
         <?php elseif ($estStaff): ?>
             <div class="nav-label">Bibliothèque</div>
             <a class="nav-link <?= $navActive === 'tableau-de-bord' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire">⌂ Tableau de bord</a>
             <a class="nav-link <?= $navActive === 'livres' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres">▤ Livres &amp; exemplaires</a>
+            <a class="nav-link" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres/corbeille">🗑 Corbeille</a>
             <a class="nav-link <?= $navActive === 'emprunts' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts">⇄ Emprunts</a>
             <a class="nav-link <?= $navActive === 'membres' ? 'active' : '' ?>" href="<?= escapeView($baseUrl) ?>bibliothecaire/membres">👤 Membres</a>
         <?php else: ?>

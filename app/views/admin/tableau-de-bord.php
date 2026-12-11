@@ -83,6 +83,7 @@
         <a class="btn secondary" href="<?= escapeView($baseUrl) ?>admin/regles">Configurer les règles</a>
         <a class="btn secondary" href="<?= escapeView($baseUrl) ?>admin/catalogue">Gérer catégories et emplacements</a>
         <a class="btn secondary" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres">Gérer les livres et exemplaires</a>
+        <a class="btn danger" href="<?= escapeView($baseUrl) ?>admin/livres/corbeille">Ouvrir la corbeille définitive</a>
     </div>
 </section>
 
