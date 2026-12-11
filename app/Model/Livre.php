@@ -85,6 +85,30 @@ class Livre
         );
     }
 
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public function getLivresStockBas(int $seuil): array
+    {
+        $livres = $this->getLivres();
+        $resultat = [];
+
+        foreach ($livres as $livre) {
+            $disponibles = (int) ($livre['nombre_exemplaires_disponibles'] ?? 0);
+            if ($disponibles <= $seuil) {
+                $livre['stock_bas'] = true;
+                $resultat[] = $livre;
+            }
+        }
+
+        return $resultat;
+    }
+
+    public function countLivresStockBas(int $seuil): int
+    {
+        return count($this->getLivresStockBas($seuil));
+    }
+
     public function createLivre(
         $titre,
         $idAuteur,

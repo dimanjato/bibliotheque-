@@ -39,7 +39,14 @@ class LivreCorbeilleTest extends TestCase
                  id_editeur INTEGER,
                  id_rayon INTEGER
              );
-             CREATE TABLE emprunt_livre (id INTEGER PRIMARY KEY, id_livre INTEGER);
+             CREATE TABLE emprunt_livre (id INTEGER PRIMARY KEY, id_livre INTEGER, statut TEXT);
+             CREATE TABLE exemplaire (
+                 id INTEGER PRIMARY KEY,
+                 id_livre INTEGER,
+                 code_inventaire TEXT,
+                 etat TEXT,
+                 disponible INTEGER
+             );
              CREATE TABLE etat_livre (id INTEGER PRIMARY KEY AUTOINCREMENT, libelle TEXT NOT NULL UNIQUE);
              CREATE TABLE livre_etat (
                  id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,6 +87,20 @@ class LivreCorbeilleTest extends TestCase
         self::assertTrue($this->livreModel->restaurerLivre(1));
         self::assertSame(1, count($this->livreModel->getLivres()));
         self::assertSame([], $this->livreModel->getLivresSupprimes());
+    }
+
+    public function testLowStockUsesConfiguredThreshold(): void
+    {
+        self::assertCount(1, $this->livreModel->getLivresStockBas(2));
+        self::assertSame(1, $this->livreModel->countLivresStockBas(2));
+
+        $this->connexion->exec(
+            "INSERT INTO exemplaire (id, id_livre, code_inventaire, etat, disponible)
+             VALUES (1, 1, 'AUTO-1', 'neuf', 1)"
+        );
+
+        self::assertCount(0, $this->livreModel->getLivresStockBas(0));
+        self::assertCount(1, $this->livreModel->getLivresStockBas(1));
     }
 
     public function testDefinitiveDeletionRemovesBookAndWritesJournal(): void

@@ -28,6 +28,7 @@ class AdminReglesController extends BaseController
             'duree_prolongation_jours' => $this->getRequestValue('duree_prolongation_jours'),
             'max_renouvellements' => $this->getRequestValue('max_renouvellements'),
             'penalite_par_jour' => $this->getRequestValue('penalite_par_jour'),
+            'seuil_stock_bas' => $this->getRequestValue('seuil_stock_bas'),
         ];
         $erreurs = $this->validateRegles($valeurs);
 
@@ -54,6 +55,7 @@ class AdminReglesController extends BaseController
             'duree_prolongation_jours' => $parametreModel->getValeur('duree_prolongation_jours', '7'),
             'max_renouvellements' => $parametreModel->getValeur('max_renouvellements', '1'),
             'penalite_par_jour' => $parametreModel->getValeur('penalite_par_jour', '0.20'),
+            'seuil_stock_bas' => $parametreModel->getValeur('seuil_stock_bas', '2'),
         ];
 
         $this->render('admin/regles', [
@@ -90,6 +92,11 @@ class AdminReglesController extends BaseController
 
         if (!is_numeric($valeurs['penalite_par_jour']) || (float) $valeurs['penalite_par_jour'] < 0) {
             $erreurs['penalite_par_jour'] = 'La penalite journaliere doit etre un montant positif ou nul.';
+        }
+
+        if (filter_var($valeurs['seuil_stock_bas'], FILTER_VALIDATE_INT) === false
+            || (int) $valeurs['seuil_stock_bas'] < 0) {
+            $erreurs['seuil_stock_bas'] = 'Le seuil de stock bas doit etre un entier positif ou nul.';
         }
 
         return $erreurs;

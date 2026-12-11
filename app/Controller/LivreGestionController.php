@@ -30,6 +30,7 @@ class LivreGestionController extends BaseController
         $idAuteur = $this->getQueryInt('idAuteur');
         $disponibilite = $this->getQueryValue('disponibilite');
         $etatExemplaire = $this->getQueryValue('etat');
+        $seuilStockBas = $this->getParametreModel()->getEntier('seuil_stock_bas', 2);
 
         $livreModel = $this->getLivreModel();
         $pagination = Pagination::paginate(
@@ -59,6 +60,7 @@ class LivreGestionController extends BaseController
             'genres' => $this->getGenreModel()->getAll(),
             'auteurs' => $this->getAuteurModel()->getAll(),
             'etatsExemplaire' => self::ETATS_EXEMPLAIRE,
+            'seuilStockBas' => $seuilStockBas,
         ]);
     }
 

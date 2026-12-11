@@ -10,6 +10,14 @@
 
 <?php renderFlashMessages($flashMessages); ?>
 
+<?php if ($livresStockBas !== []): ?>
+    <div class="alert alert-error" role="alert">
+        <?= count($livresStockBas) ?> livre(s) ont atteint le seuil de stock bas
+        (<?= (int) $seuilStockBas ?> exemplaire(s) disponible(s) ou moins).
+        <a href="<?= escapeView($baseUrl) ?>bibliothecaire/livres?disponibilite=indisponible">Voir les livres concernés</a>
+    </div>
+<?php endif; ?>
+
 <?php if ($prolongationsNonLues > 0): ?>
     <div class="alert alert-success" role="status">
         <?= (int) $prolongationsNonLues ?> prolongation(s) effectuée(s) nécessitent votre attention.

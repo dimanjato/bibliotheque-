@@ -60,6 +60,15 @@
             <?php endif; ?>
         </div>
 
+        <div>
+            <label for="seuil_stock_bas">Seuil d’alerte de stock bas (exemplaires disponibles)</label>
+            <input id="seuil_stock_bas" type="number" min="0" name="seuil_stock_bas" required
+                   value="<?= escapeView((string) $regles['seuil_stock_bas']) ?>">
+            <?php if (isset($erreurs['seuil_stock_bas'])): ?>
+                <p class="field-error"><?= escapeView($erreurs['seuil_stock_bas']) ?></p>
+            <?php endif; ?>
+        </div>
+
         <button class="btn" type="submit">Enregistrer les règles</button>
     </form>
 </section>

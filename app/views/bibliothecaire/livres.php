@@ -114,6 +114,9 @@
                                     <?= escapeView($libelleDisponibilite) ?>
                                     (<?= (int) $livre['nombre_exemplaires_disponibles'] ?> disponible(s))
                                 </span>
+                                <?php if ((int) $livre['nombre_exemplaires_disponibles'] <= (int) $seuilStockBas): ?>
+                                    <span class="pill red">Stock bas</span>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <a class="btn small" href="<?= escapeView($baseUrl) ?>bibliothecaire/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
