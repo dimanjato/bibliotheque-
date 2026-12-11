@@ -55,7 +55,7 @@ class AdminCompteController extends BaseController
         $this->redirect('/admin/comptes');
     }
 
-    public function delete(int $idUtilisateur): void
+    public function delete($idUtilisateur): void
     {
         $idUtilisateur = (int) $idUtilisateur;
         if (!$this->hasValidCsrfToken()) {

@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS emprunt_livre;
 ALTER TABLE emprunt ADD COLUMN validation_non_lue INTEGER NOT NULL DEFAULT 1;
 
 CREATE TABLE emprunt_livre (

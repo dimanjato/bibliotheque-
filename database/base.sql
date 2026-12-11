@@ -6,15 +6,20 @@ DROP TABLE IF EXISTS avis;
 DROP TABLE IF EXISTS favori;
 DROP TABLE IF EXISTS exemplaire;
 DROP TABLE IF EXISTS auth_token;
+DROP TABLE IF EXISTS emprunt_livre;
 DROP TABLE IF EXISTS emprunt;
 DROP TABLE IF EXISTS livre;
+DROP TABLE IF EXISTS employer;
 DROP TABLE IF EXISTS rayon;
+DROP TABLE IF EXISTS poste;
 DROP TABLE IF EXISTS editeur;
 DROP TABLE IF EXISTS genre;
+DROP TABLE IF EXISTS etat_livre;
 DROP TABLE IF EXISTS categorie;
 DROP TABLE IF EXISTS auteur;
 DROP TABLE IF EXISTS utilisateur;
 DROP TABLE IF EXISTS role;
+DROP TABLE IF EXISTS emprunt_max;
 DROP TABLE IF EXISTS parametre;
 DROP TABLE IF EXISTS _migrations;
 
@@ -34,6 +39,23 @@ CREATE TABLE utilisateur (
     FOREIGN KEY (id_role) REFERENCES role(id)
 );
 
+-- TABLE POSTE
+CREATE TABLE poste (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+
+-- TABLE EMPLOYER
+CREATE TABLE employer (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL UNIQUE,
+    matricule TEXT NOT NULL UNIQUE,
+    id_poste INTEGER NOT NULL,
+    date_embauche TEXT NOT NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id),
+    FOREIGN KEY (id_poste) REFERENCES poste(id)
+);
+
 -- 3. TABLE AUTEUR
 CREATE TABLE auteur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,6 +73,12 @@ CREATE TABLE genre (
 CREATE TABLE editeur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL UNIQUE
+);
+
+-- TABLE ETAT_LIVRE
+CREATE TABLE etat_livre (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
 );
 
 -- 6. TABLE LIVRE
@@ -77,6 +105,13 @@ CREATE TABLE emprunt (
     date_retour_effective TEXT,
     FOREIGN KEY (id_livre) REFERENCES livre(id),
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+);
+
+-- TABLE EMPRUNT_MAX
+CREATE TABLE emprunt_max (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre INTEGER NOT NULL,
+    date_update TEXT NOT NULL
 );
 
 -- Table de suivi des migrations
