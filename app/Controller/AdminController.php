@@ -12,9 +12,8 @@ class AdminController extends BaseController
     public function index(): void
     {
         $administrationModel = $this->getAdministrationModel();
-        $livreModel = $this->getLivreModel();
         $seuilStockBas = $this->getParametreModel()->getEntier('seuil_stock_bas', 2);
-        $livresStockBas = $livreModel->getLivresStockBas($seuilStockBas);
+        $nombreLivresStockBas = $this->getLivreModel()->countLivresStockBas($seuilStockBas);
 
         $this->render('admin/tableau-de-bord', [
             'titrePage' => 'Administration',
@@ -22,7 +21,7 @@ class AdminController extends BaseController
             'statistiques' => $administrationModel->getDashboardStats(),
             'livresLesPlusEmpruntes' => $administrationModel->getLivresLesPlusEmpruntes(),
             'seuilStockBas' => $seuilStockBas,
-            'livresStockBas' => $livresStockBas,
+            'nombreLivresStockBas' => $nombreLivresStockBas,
         ]);
     }
 

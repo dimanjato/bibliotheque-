@@ -13,9 +13,20 @@
 
 <?php renderFlashMessages($flashMessages); ?>
 
+<?php if ($filtreStockBas): ?>
+    <div class="alert alert-error" role="status">
+        <strong>⚠ Stock bas :</strong>
+        livres ayant <?= (int) $seuilStockBas ?> exemplaire(s) disponible(s) ou moins.
+        <a href="<?= escapeView($baseUrl) ?>bibliothecaire/livres">Afficher tous les livres</a>
+    </div>
+<?php endif; ?>
+
 <section class="panel">
     <form method="get" action="<?= escapeView($baseUrl) ?>bibliothecaire/livres" class="filters">
         <input type="hidden" name="perPage" value="<?= (int) $pagination['perPage'] ?>">
+        <?php if ($filtreStockBas): ?>
+            <input type="hidden" name="stock_bas" value="1">
+        <?php endif; ?>
         <div>
             <label for="recherche">Recherche</label>
             <input id="recherche" type="search" name="recherche" value="<?= escapeView($recherche) ?>"

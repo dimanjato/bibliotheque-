@@ -2,7 +2,7 @@
 
 <div class="page-head">
     <div>
-        <h1>Mes emprunts</h1>
+        <h1><?= escapeView($titrePage) ?></h1>
         <p class="sub">Suivez vos demandes, prolongez un emprunt ou annulez une demande en attente.</p>
     </div>
     <a class="btn ghost" href="<?= escapeView($baseUrl) ?>catalogue">← Catalogue</a>

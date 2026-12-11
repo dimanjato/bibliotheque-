@@ -50,7 +50,7 @@ class Emprunt
      *
      * @return array<int,array<string,mixed>>
      */
-    public function getEmpruntsEnRetardByUtilisateur($idUtilisateur): array
+    public function getEmpruntsEnRetardByUtilisateur(int $idUtilisateur): array
     {
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             self::SELECT_EMPRUNT . "

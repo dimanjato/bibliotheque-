@@ -30,11 +30,19 @@ class LivreGestionController extends BaseController
         $idAuteur = $this->getQueryInt('idAuteur');
         $disponibilite = $this->getQueryValue('disponibilite');
         $etatExemplaire = $this->getQueryValue('etat');
+        $filtreStockBas = $this->getQueryValue('stock_bas') === '1';
         $seuilStockBas = $this->getParametreModel()->getEntier('seuil_stock_bas', 2);
 
         $livreModel = $this->getLivreModel();
         $pagination = Pagination::paginate(
-            $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite, $etatExemplaire),
+            $livreModel->getLivres(
+                $recherche,
+                $idGenre,
+                $idAuteur,
+                $disponibilite,
+                $etatExemplaire,
+                $filtreStockBas ? $seuilStockBas : null
+            ),
             $this->getQueryInt('page') ?? 1,
             [
                 'recherche' => $recherche,
@@ -42,6 +50,7 @@ class LivreGestionController extends BaseController
                 'idAuteur' => $idAuteur,
                 'disponibilite' => $disponibilite,
                 'etat' => $etatExemplaire,
+                'stock_bas' => $filtreStockBas ? '1' : '',
             ],
             'page',
             $this->getQueryInt('perPage') ?? Pagination::DEFAULT_ITEMS_PER_PAGE
@@ -55,6 +64,7 @@ class LivreGestionController extends BaseController
             'idAuteur' => $idAuteur,
             'disponibilite' => $disponibilite,
             'etatExemplaire' => $etatExemplaire,
+            'filtreStockBas' => $filtreStockBas,
             'livres' => $pagination['items'],
             'pagination' => $pagination,
             'genres' => $this->getGenreModel()->getAll(),

@@ -10,11 +10,20 @@
 
 <?php renderFlashMessages($flashMessages); ?>
 
-<?php if ($livresStockBas !== []): ?>
+<?php if ($nombreLivresStockBas > 0): ?>
     <div class="alert alert-error" role="alert">
-        <?= count($livresStockBas) ?> livre(s) ont atteint le seuil de stock bas
+        <strong>⚠ Stock bas :</strong>
+        <?= (int) $nombreLivresStockBas ?> livre(s) ont atteint le seuil de stock bas
         (<?= (int) $seuilStockBas ?> exemplaire(s) disponible(s) ou moins).
-        <a href="<?= escapeView($baseUrl) ?>bibliothecaire/livres?disponibilite=indisponible">Voir les livres concernés</a>
+        <a href="<?= escapeView($baseUrl) ?>bibliothecaire/livres?stock_bas=1">Voir les livres concernés</a>
+    </div>
+<?php endif; ?>
+
+<?php if ($empruntsEnRetard > 0): ?>
+    <div class="alert alert-error" role="alert">
+        <strong>⏰ Emprunts en retard :</strong>
+        <?= (int) $empruntsEnRetard ?> emprunt(s) ont dépassé leur date de retour prévue.
+        <a href="<?= escapeView($baseUrl) ?>bibliothecaire/emprunts?retard=1">Voir les emprunts en retard</a>
     </div>
 <?php endif; ?>
 

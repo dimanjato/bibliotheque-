@@ -186,11 +186,25 @@ class EmpruntTest extends TestCase
         $this->creerEmprunt('rendu');
         $this->connexion->prepare('UPDATE emprunt SET date_retour_prevue = ? WHERE id = 3')
             ->execute([date('Y-m-d H:i:s', strtotime('-1 day'))]);
+        $this->connexion->exec("INSERT INTO utilisateur (id, nom, email) VALUES (2, 'Autre lecteur', 'autre@test.local')");
+        $this->connexion->prepare(
+            "INSERT INTO emprunt
+                (id, id_livre, id_utilisateur, id_exemplaire, date_emp, date_retour_prevue, statut,
+                 nombre_renouvellements, penalite)
+             VALUES (4, 1, 2, 1, ?, ?, 'en_cours', 0, 0)"
+        )->execute([date('Y-m-d H:i:s'), date('Y-m-d H:i:s', strtotime('-1 day'))]);
+        $this->connexion->exec(
+            "INSERT INTO emprunt_livre (id_emprunt, id_livre, id_exemplaire, statut)
+             VALUES (4, 1, 1, 'en_cours')"
+        );
 
         $retards = $this->empruntModel->getEmpruntsEnRetardByUtilisateur(1);
+        $retardsAutreUtilisateur = $this->empruntModel->getEmpruntsEnRetardByUtilisateur(2);
 
         self::assertCount(1, $retards);
         self::assertSame(1, (int) $retards[0]['id']);
+        self::assertCount(1, $retardsAutreUtilisateur);
+        self::assertSame(4, (int) $retardsAutreUtilisateur[0]['id']);
     }
 
     public function testReturnEmpruntDoesNotChangeExemplaireWhenLoanStateChanged(): void

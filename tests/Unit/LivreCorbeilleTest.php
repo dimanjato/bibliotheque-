@@ -26,7 +26,6 @@ class LivreCorbeilleTest extends TestCase
              CREATE TABLE utilisateur (id INTEGER PRIMARY KEY, nom TEXT);
              CREATE TABLE favori (id INTEGER PRIMARY KEY, id_livre INTEGER);
              CREATE TABLE avis (id INTEGER PRIMARY KEY, id_livre INTEGER);
-             CREATE TABLE exemplaire (id INTEGER PRIMARY KEY, id_livre INTEGER);
              CREATE TABLE livre (
                  id INTEGER PRIMARY KEY,
                  titre TEXT,
@@ -100,7 +99,21 @@ class LivreCorbeilleTest extends TestCase
         );
 
         self::assertCount(0, $this->livreModel->getLivresStockBas(0));
+        self::assertCount(0, $this->livreModel->getLivres('', null, null, '', '', 0));
         self::assertCount(1, $this->livreModel->getLivresStockBas(1));
+        self::assertCount(1, $this->livreModel->getLivres('', null, null, '', '', 1));
+        self::assertSame(1, $this->livreModel->countLivresStockBas(1));
+
+        $this->connexion->exec(
+            "INSERT INTO exemplaire (id, id_livre, code_inventaire, etat, disponible)
+             VALUES (2, 1, 'AUTO-2', 'bon_etat', 1)"
+        );
+
+        self::assertCount(0, $this->livreModel->getLivresStockBas(1));
+        self::assertCount(0, $this->livreModel->getLivres('', null, null, '', '', 1));
+        self::assertCount(1, $this->livreModel->getLivresStockBas(2));
+        self::assertCount(1, $this->livreModel->getLivres('', null, null, '', '', 2));
+        self::assertSame(1, $this->livreModel->countLivresStockBas(2));
     }
 
     public function testDefinitiveDeletionRemovesBookAndWritesJournal(): void

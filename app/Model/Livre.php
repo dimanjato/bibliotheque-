@@ -22,6 +22,8 @@ class Livre
         INNER JOIN genre g ON g.id = l.id_genre
         LEFT JOIN editeur e ON e.id = l.id_editeur
         LEFT JOIN rayon r ON r.id = l.id_rayon';
+    private const STOCK_DISPONIBLE_SQL = "(SELECT COUNT(*) FROM exemplaire ex
+        WHERE ex.id_livre = l.id AND ex.disponible = 1 AND ex.etat IN ('neuf', 'bon_etat'))";
 
     /** @var PDO */
     private $db;
@@ -36,18 +38,32 @@ class Livre
         $idGenre = null,
         $idAuteur = null,
         $disponibilite = '',
-        $etatExemplaire = ''
+        $etatExemplaire = '',
+        ?int $seuilStockBas = null
     ): array {
         $sql = self::BASE_LIVRE_SQL;
         $params = [];
 
         $sql .= ' WHERE ' . $this->conditionLivreActif();
+        if ($seuilStockBas !== null) {
+            $sql .= ' AND ' . self::STOCK_DISPONIBLE_SQL . ' <= ?';
+            $params[] = $seuilStockBas;
+        }
         $sql .= $this->buildFiltreRecherche($recherche, $params);
         $sql .= $this->buildFiltreEgalite('l.id_genre', $idGenre, $params);
         $sql .= $this->buildFiltreEgalite('l.id_auteur', $idAuteur, $params);
         $sql .= ' ORDER BY l.titre ASC';
 
-        $livres = $this->fetchAll($sql, $params);
+        $requetePreparee = $this->db->prepare($sql);
+        foreach ($params as $index => $parametre) {
+            $requetePreparee->bindValue(
+                $index + 1,
+                $parametre,
+                is_int($parametre) ? PDO::PARAM_INT : PDO::PARAM_STR
+            );
+        }
+        $requetePreparee->execute();
+        $livres = $requetePreparee->fetchAll(PDO::FETCH_ASSOC);
 
         return $this->enrichirEtFiltrerLivres($livres, $disponibilite, $etatExemplaire);
     }
@@ -90,23 +106,25 @@ class Livre
      */
     public function getLivresStockBas(int $seuil): array
     {
-        $livres = $this->getLivres();
-        $resultat = [];
-
-        foreach ($livres as $livre) {
-            $disponibles = (int) ($livre['nombre_exemplaires_disponibles'] ?? 0);
-            if ($disponibles <= $seuil) {
-                $livre['stock_bas'] = true;
-                $resultat[] = $livre;
-            }
+        $livres = $this->getLivres('', null, null, '', '', $seuil);
+        foreach ($livres as &$livre) {
+            $livre['stock_bas'] = true;
         }
+        unset($livre);
 
-        return $resultat;
+        return $livres;
     }
 
     public function countLivresStockBas(int $seuil): int
     {
-        return count($this->getLivresStockBas($seuil));
+        $sql = 'SELECT COUNT(*) FROM livre l
+            WHERE ' . $this->conditionLivreActif()
+            . ' AND ' . self::STOCK_DISPONIBLE_SQL . ' <= ?';
+        $statement = $this->db->prepare($sql);
+        $statement->bindValue(1, $seuil, PDO::PARAM_INT);
+        $statement->execute();
+
+        return (int) $statement->fetchColumn();
     }
 
     public function createLivre(

@@ -17,7 +17,7 @@ class BibliothecaireController extends BaseController
         $utilisateurModel = $this->getUtilisateurModel();
         $parametreModel = $this->getParametreModel();
         $seuilStockBas = $parametreModel->getEntier('seuil_stock_bas', 2);
-        $livresStockBas = $livreModel->getLivresStockBas($seuilStockBas);
+        $nombreLivresStockBas = $livreModel->countLivresStockBas($seuilStockBas);
 
         $this->render('bibliothecaire/tableau-de-bord', [
             'titrePage' => 'Espace bibliothecaire',
@@ -32,7 +32,7 @@ class BibliothecaireController extends BaseController
             'membresEnAttente' => $utilisateurModel->countUtilisateurs('en_attente'),
             'derniersEmprunts' => array_slice($empruntModel->getAllEmprunts(), 0, 6),
             'seuilStockBas' => $seuilStockBas,
-            'livresStockBas' => $livresStockBas,
+            'nombreLivresStockBas' => $nombreLivresStockBas,
         ]);
     }
 }
