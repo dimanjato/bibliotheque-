@@ -7,9 +7,9 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | RT1234539 |
+| Membre 1 (nom, prénom) | Tsilavo RATSIMA (RT1234539) |
 | ETU 1 (numéro étudiant du membre 1) | 3905 |
-| Membre 2 (nom, prénom) | dimanjato |
+| Membre 2 (nom, prénom) | Finaritra Daniellah MANJATONIELA (dimanjato) |
 | ETU 2 (numéro étudiant du membre 2) | 3896 |
 | Contexte choisi (gargote, papeterie, autre) | bibliothèque |
 | Nom du projet | Bibli |
@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 1 | Organisation du binôme | Terminé | 2026-12-07 |
+| 2 | Environnement installé | Terminé | 2026-12-07 |
+| 3 | Premier « Hello » avec Flight | Terminé | 2026-12-07 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-07 |
+| 5 | Modèle de données et base SQLite | Terminé | 2026-12-08 |
+| 6 | Première entité de bout en bout (clients) | En cours | |
+| 7 | Authentification et rôles | Terminé | 2026-12-08 |
+| 8 | Maquettes et retours visuels | En cours | |
+| 9 | Jalon de fin de séance | En cours | |
 
 ---
 
@@ -44,7 +44,7 @@
 
 **Répartition du travail pour cette étape :** Membre 1
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :**
 
 ---
 
@@ -55,7 +55,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** Les commits `fix env` puis `test env` montrent des ajustements de configuration; l'historique ne précise pas davantage l'erreur initiale.
 
 ---
 
@@ -82,39 +82,41 @@ Flight renvoie la reponse
 
 **Droits par rôle :**
 
+Dans l'application, le rôle « Gestionnaire » correspond au bibliothécaire.
+
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 | --- | --- | --- | --- | --- |
 | Consulter la liste des livres et rechercher | Oui | Oui | Oui | Oui |
 | Filtrer les livres (catégorie, auteur, disponibilité) | Basique | Oui | Oui | Oui |
-| Consulter les détails d'un livre (résumé, avis, rayon) | Sans avis/rayon | Oui | Oui | Oui |
+| Consulter les détails d'un livre (résumé, avis, rayon) | Oui | Oui | Oui | Oui |
 | Consulter les informations pratiques de la bibliothèque | Oui | Oui | Oui | Oui |
 | Créer un compte et se connecter | Oui | Oui | Oui | Oui |
-| Emprunter / réserver un livre | Non | Oui | Oui | Non |
+| Emprunter / réserver un livre | Non | Oui | Non | Non |
 | Consulter ses emprunts (en cours, historique) et prolonger | Non | Oui | Non | Non |
 | Gérer sa liste de souhaits / favoris | Non | Oui | Non | Non |
 | Modifier son profil et voir l'historique des pénalités | Non | Oui | Non | Non |
 | Voir la liste des livres avec états physiques | Non | Non | Oui | Oui |
 | Ajouter, modifier et supprimer des livres / exemplaires | Non | Non | Oui | Oui |
-| Voir tous les emprunts et filtrer par retard | Non | Non | Oui | Oui |
+| Voir tous les emprunts et filtrer par retard | Non | Non | Oui | Non |
 | Valider un emprunt et enregistrer un rendu / retard | Non | Non | Oui | Non |
 | Gérer les emprunts et valider / bloquer les membres | Non | Non | Oui | Non |
 | Créer, modifier et supprimer des comptes staff / rôles | Non | Non | Non | Oui |
 | Configurer les règles (durée, quota, pénalités) | Non | Non | Non | Oui |
-| Consulter le tableau de bord et les statistiques | Non | Non | Lecture seule | Oui |
-| Gérer les catégories, genres et rayons | Non | Non | Lecture seule | Oui |
+| Consulter le tableau de bord et les statistiques | Non | Oui (personnelles) | Oui | Oui |
+| Gérer les catégories, genres et rayons | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Règles métier de la bibliothèque | Un compte membre doit être validé pour emprunter; les demandes respectent le quota et la disponibilité des exemplaires. Les retards entraînent une pénalité et une prolongation est refusée si l'emprunt est en retard ou si le nombre maximal de renouvellements est atteint. | `docs/CC.md`, `docs/Doc.md` |
 
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
@@ -122,9 +124,9 @@ Flight renvoie la reponse
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+Le modèle sépare les comptes (`utilisateur`, `role`), les livres et leurs référentiels (auteur, genre, catégorie, éditeur, rayon), les exemplaires physiques et les emprunts. `emprunt_livre` permet de rattacher plusieurs livres à une demande; les favoris, avis, paramètres et jetons d'authentification ont leurs propres tables. Les clés étrangères et contraintes d'unicité protègent les liens et les valeurs uniques; il n'y a pas de suppression logique, et la suppression d'un livre est refusée s'il a des emprunts.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Les noms utilisés par le projet sont `database/base.sql`, `database/seed.php` et des migrations, plutôt que `schema.sql` et `seed.sql`. Les notes d'implémentation indiquent que les migrations ont parfois été appliquées directement à SQLite lorsque PHP/Composer n'étaient pas disponibles dans l'environnement de travail.
 
 ---
 
@@ -132,17 +134,17 @@ Flight renvoie la reponse
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 2026-12-08 | ETU 1 |
+| Pagination | [x] | 2026-12-08 | ETU 1 |
+| Détail | [x] | 2026-12-08 | ETU 1 |
+| Page 404 pour un identifiant inexistant | [x] | 2026-12-08 | ETU 1 |
+| Formulaire de création avec validation côté serveur | [x] | 2026-12-08 | ETU 1 |
+| Modification | [x] | 2026-12-08 | ETU 1 |
+| Suppression avec confirmation | [ ] | | |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+L'entité « client » correspond au membre (`utilisateur` avec le rôle `Utilisateur`). Les contrôleurs sont séparés par responsabilité et délèguent l'accès SQL aux modèles PDO; la liste est paginée et les identifiants inexistants renvoient 404. L'inscription et le profil assurent la création et la modification par le membre; le personnel peut consulter, valider ou bloquer un compte, mais il n'existe pas de suppression de membre.
 
 ---
 
@@ -158,29 +160,29 @@ Flight renvoie la reponse
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Aucun résultat de test manuel de changement d'identifiant n'est consigné dans les commits. Les routes sont regroupées derrière `RoleFilter`; un membre sans le rôle autorisé reçoit un refus d'accès, et les actions d'emprunt vérifient également l'appartenance au membre connecté.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** Le CSS utilise une palette bleu marine/bleu (`#17243b`, `#2f75dc`), un fond clair (`#f4f6fb`) et une pile de polices `Inter, Segoe UI, Arial`. Les composants réutilisent des styles communs pour les boutons, formulaires, tableaux et badges; des règles responsive existent pour les écrans sous 900 px et 600 px.
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
 - [x] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** https://github.com/dimanjato/bibliotheque-/commit/0a4516b75f4030fe9ac982195fff00daaa957d50
 
 ---
 
@@ -190,7 +192,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| À renseigner | Non renseignée | Création du tableau de bord admin, gestion des comptes staff, des règles, des taxonomies et accès au catalogue; tests PHPUnit ajoutés. | Appliquer les migrations, exécuter PHPUnit/PHPStan et tester les parcours dans le navigateur. | PHP et Composer indisponibles dans l'environnement de travail. |
+| 2026-12-07 | | Initialisation du dépôt, règles de travail, première route Flight, configuration et documentation | Modèle complet, authentification et espaces selon les rôles | Ajustements d'environnement visibles dans les commits, détail non consigné |
+| 2026-12-08 | | Base/seed, migrations, authentification, rôles, catalogue, emprunts, espaces membre/bibliothécaire/admin, pagination, documentation et tests unitaires | Tests manuels, tests PHPUnit/PHPStan et maquettes | Les notes d'implémentation signalent l'absence de PHP/Composer dans l'environnement d'intégration |
+| 2026-12-11 | | Corrections du cycle d'emprunt et mise à jour des fichiers d'avancement | Vérification intégrée et démonstration finale | PHPUnit non disponible dans l'environnement courant |
 
 ---
 
@@ -198,17 +202,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | D'après les commits `release` : authentification, rôles, catalogue, administration, emprunts, migrations, pagination et corrections/tests, du 7 au 11 décembre. |
+| Membre 2 | D'après les commits `release` : initialisation base/seed, documentation/README, tests et suivi d'avancement, du 7 au 8 décembre. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Le dépôt `release` contient les bases de données et fixtures, l'authentification et les rôles, le catalogue, les espaces membre et bibliothécaire, les emprunts multiples et leurs règles, l'administration, la pagination et des tests unitaires ciblés.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Les commits montrent plusieurs corrections successives de configuration et du cycle d'emprunt. Des tests manuels et l'exécution de PHPUnit/PHPStan dans l'environnement d'intégration restent à confirmer.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :**
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :**
