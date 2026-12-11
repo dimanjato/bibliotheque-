@@ -46,6 +46,32 @@ class Emprunt
     }
 
     /**
+     * Retourne uniquement les emprunts encore en cours et échus du membre.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function getEmpruntsEnRetardByUtilisateur($idUtilisateur): array
+    {
+        $requetePreparee = $this->connexionBaseDonnees->prepare(
+            self::SELECT_EMPRUNT . "
+             WHERE em.id_utilisateur = ?
+               AND em.statut = 'en_cours'
+               AND em.date_retour_prevue IS NOT NULL
+               AND em.date_retour_prevue < ?
+               AND EXISTS (
+                   SELECT 1
+                   FROM emprunt_livre el_retard
+                   WHERE el_retard.id_emprunt = em.id
+                     AND el_retard.statut = 'en_cours'
+               )
+             ORDER BY em.date_retour_prevue ASC"
+        );
+        $requetePreparee->execute([$idUtilisateur, date('Y-m-d')]);
+
+        return $this->ajouterLivres($requetePreparee->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /**
      * @return array<string,mixed>|null
      */
     public function getEmpruntById($idEmprunt): ?array

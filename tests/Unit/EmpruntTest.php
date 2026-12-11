@@ -173,6 +173,26 @@ class EmpruntTest extends TestCase
         self::assertSame(0, $this->empruntModel->countProlongationsNonLues());
     }
 
+    public function testGetEmpruntsEnRetardByUtilisateurUsesDatabaseDueDateAndStatus(): void
+    {
+        $this->creerEmprunt('en_cours');
+        $this->connexion->prepare('UPDATE emprunt SET date_retour_prevue = ? WHERE id = 1')
+            ->execute([date('Y-m-d H:i:s', strtotime('-1 day'))]);
+
+        $this->creerEmprunt('en_cours');
+        $this->connexion->prepare('UPDATE emprunt SET date_retour_prevue = ? WHERE id = 2')
+            ->execute([date('Y-m-d H:i:s', strtotime('+1 day'))]);
+
+        $this->creerEmprunt('rendu');
+        $this->connexion->prepare('UPDATE emprunt SET date_retour_prevue = ? WHERE id = 3')
+            ->execute([date('Y-m-d H:i:s', strtotime('-1 day'))]);
+
+        $retards = $this->empruntModel->getEmpruntsEnRetardByUtilisateur(1);
+
+        self::assertCount(1, $retards);
+        self::assertSame(1, (int) $retards[0]['id']);
+    }
+
     public function testReturnEmpruntDoesNotChangeExemplaireWhenLoanStateChanged(): void
     {
         $this->creerEmprunt('en_cours');

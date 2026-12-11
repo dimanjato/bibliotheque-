@@ -10,6 +10,14 @@
 
 <?php renderFlashMessages($flashMessages); ?>
 
+<?php if ($empruntsEnRetard !== []): ?>
+    <div class="alert alert-error" role="alert">
+        <strong>⏰ Emprunt(s) en retard :</strong>
+        vous avez <?= count($empruntsEnRetard) ?> emprunt(s) dont la date de retour est dépassée.
+        <a href="<?= escapeView($baseUrl) ?>utilisateur/emprunts?retard=1">Voir mes emprunts en retard</a>
+    </div>
+<?php endif; ?>
+
 <?php foreach ($alertesEmprunts as $alerteEmprunt): ?>
     <div class="alert alert-success" role="status">
         Votre demande pour « <?= escapeView((string) $alerteEmprunt['titres_livres']) ?> » a été validée par un bibliothécaire.

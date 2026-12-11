@@ -18,6 +18,7 @@ class UtilisateurController extends BaseController
 
         $empruntModel = $this->getEmpruntModel();
         $emprunts = $empruntModel->getEmpruntsByUtilisateur($idUtilisateur);
+        $empruntsEnRetard = $empruntModel->getEmpruntsEnRetardByUtilisateur($idUtilisateur);
         $empruntsEnCours = [];
         $historique = [];
 
@@ -46,6 +47,7 @@ class UtilisateurController extends BaseController
             'nombreFavoris' => $this->getFavoriModel()->countFavorisByUtilisateur($idUtilisateur),
             'totalPenalites' => $empruntModel->getTotalPenalitesByUtilisateur($idUtilisateur),
             'alertesEmprunts' => $empruntModel->getAndMarkValidationNotifications($idUtilisateur),
+            'empruntsEnRetard' => $empruntsEnRetard,
         ]);
     }
 }

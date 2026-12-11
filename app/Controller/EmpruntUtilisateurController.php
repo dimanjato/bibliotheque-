@@ -24,7 +24,10 @@ class EmpruntUtilisateurController extends BaseController
         }
 
         $empruntModel = $this->getEmpruntModel();
-        $emprunts = $empruntModel->getEmpruntsByUtilisateur($idUtilisateur);
+        $filtreRetard = $this->getQueryValue('retard') === '1';
+        $emprunts = $filtreRetard
+            ? $empruntModel->getEmpruntsEnRetardByUtilisateur($idUtilisateur)
+            : $empruntModel->getEmpruntsByUtilisateur($idUtilisateur);
 
         $empruntsEnCours = [];
         $historique = [];
@@ -60,8 +63,9 @@ class EmpruntUtilisateurController extends BaseController
         );
 
         $this->render('utilisateur/emprunts', [
-            'titrePage' => 'Mes emprunts',
+            'titrePage' => $filtreRetard ? 'Mes emprunts en retard' : 'Mes emprunts',
             'navActive' => 'emprunts',
+            'filtreRetard' => $filtreRetard,
             'empruntsEnCours' => $paginationEnCours['items'],
             'paginationEnCours' => $paginationEnCours,
             'historique' => $paginationHistorique['items'],

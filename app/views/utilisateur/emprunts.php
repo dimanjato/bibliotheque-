@@ -17,7 +17,12 @@
 <?php endforeach; ?>
 
 <section class="panel">
-    <h2>En cours et en attente</h2>
+    <h2><?= !empty($filtreRetard) ? 'Emprunts en retard' : 'En cours et en attente' ?></h2>
+
+    <?php if (!empty($filtreRetard)): ?>
+        <p class="sub">Cette liste est calculée selon la date de retour enregistrée en base.</p>
+        <a class="btn ghost small" href="<?= escapeView($baseUrl) ?>utilisateur/emprunts">Afficher tous mes emprunts</a>
+    <?php endif; ?>
 
     <?php if ($empruntsEnCours === []): ?>
         <p class="empty-state">Aucun emprunt actif.</p>
