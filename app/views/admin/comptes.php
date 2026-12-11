@@ -73,11 +73,17 @@ $valeurRole = $anciennesValeurs['nomRole'] ?? 'Bibliothecaire';
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Nom</th>
-                        <th>Email</th>
-                        <th>Rôle</th>
-                        <th>Statut</th>
-                        <th>Inscription</th>
+                        <?php
+                        $trierCompteUrl = function (string $colonne) use ($baseUrl, $tri, $ordre): string {
+                            $nouvelOrdre = $tri === $colonne && $ordre !== 'desc' ? 'desc' : 'asc';
+                            return $baseUrl . 'admin/comptes?' . http_build_query(['tri' => $colonne, 'ordre' => $nouvelOrdre]);
+                        };
+                        ?>
+                        <th><a href="<?= escapeView($trierCompteUrl('nom')) ?>">Nom <?= $tri === 'nom' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierCompteUrl('email')) ?>">Email <?= $tri === 'email' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierCompteUrl('role')) ?>">Rôle <?= $tri === 'role' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierCompteUrl('statut')) ?>">Statut <?= $tri === 'statut' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierCompteUrl('inscription')) ?>">Inscription <?= $tri === 'inscription' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
                         <th>Action</th>
                     </tr>
                 </thead>

@@ -12,12 +12,16 @@ class AdminController extends BaseController
     public function index(): void
     {
         $administrationModel = $this->getAdministrationModel();
+        $tri = $this->getQueryValue('tri');
+        $ordre = $this->getQueryValue('ordre');
 
         $this->render('admin/tableau-de-bord', [
             'titrePage' => 'Administration',
             'navActive' => 'tableau-de-bord',
             'statistiques' => $administrationModel->getDashboardStats(),
-            'livresLesPlusEmpruntes' => $administrationModel->getLivresLesPlusEmpruntes(),
+            'tri' => $tri,
+            'ordre' => $ordre,
+            'livresLesPlusEmpruntes' => $administrationModel->getLivresLesPlusEmpruntes(5, $tri, $ordre),
         ]);
     }
 }

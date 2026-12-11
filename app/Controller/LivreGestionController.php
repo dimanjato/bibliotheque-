@@ -18,6 +18,8 @@ class LivreGestionController extends BaseController
         $idAuteur = $this->getQueryInt('idAuteur');
         $disponibilite = $this->getQueryValue('disponibilite');
         $etatExemplaire = $this->getQueryValue('etat');
+        $tri = $this->getQueryValue('tri');
+        $ordre = $this->getQueryValue('ordre');
 
         $livreModel = $this->getLivreModel();
 
@@ -29,7 +31,17 @@ class LivreGestionController extends BaseController
             'idAuteur' => $idAuteur,
             'disponibilite' => $disponibilite,
             'etatExemplaire' => $etatExemplaire,
-            'livres' => $livreModel->getLivres($recherche, $idGenre, $idAuteur, $disponibilite, $etatExemplaire),
+            'tri' => $tri,
+            'ordre' => $ordre,
+            'livres' => $livreModel->getLivres(
+                $recherche,
+                $idGenre,
+                $idAuteur,
+                $disponibilite,
+                $etatExemplaire,
+                $tri,
+                $ordre
+            ),
             'genres' => $livreModel->getGenres(),
             'auteurs' => $livreModel->getAuteurs(),
             'etatsExemplaire' => self::ETATS_EXEMPLAIRE,

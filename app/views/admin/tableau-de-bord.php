@@ -57,9 +57,15 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Livre</th>
-                        <th>Auteur</th>
-                        <th>Emprunts</th>
+                        <?php
+                        $trierAdminUrl = function (string $colonne) use ($baseUrl, $tri, $ordre): string {
+                            $nouvelOrdre = $tri === $colonne && $ordre !== 'desc' ? 'desc' : 'asc';
+                            return $baseUrl . 'admin?' . http_build_query(['tri' => $colonne, 'ordre' => $nouvelOrdre]);
+                        };
+                        ?>
+                        <th><a href="<?= escapeView($trierAdminUrl('livre')) ?>">Livre <?= $tri === 'livre' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierAdminUrl('auteur')) ?>">Auteur <?= $tri === 'auteur' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierAdminUrl('emprunts')) ?>">Emprunts <?= $tri === 'emprunts' || $tri === '' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
                     </tr>
                 </thead>
                 <tbody>

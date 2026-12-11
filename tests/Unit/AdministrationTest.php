@@ -47,6 +47,24 @@ class AdministrationTest extends TestCase
         self::assertSame('Bibliothecaire', $compte['role_nom']);
     }
 
+    public function testStaffAccountsCanBeSortedByNameAndEmail(): void
+    {
+        $this->creerBibliothecaire();
+        $this->creerCompteStaff('Admin Secondaire', 'z-admin@test.local', 1);
+
+        $parNom = $this->administrationModel->getStaffAccounts('nom', 'asc');
+        self::assertSame('Admin Secondaire', $parNom[0]['nom']);
+
+        $parEmail = $this->administrationModel->getStaffAccounts('email', 'desc');
+        self::assertSame('z-admin@test.local', $parEmail[0]['email']);
+
+        $triInconnu = $this->administrationModel->getStaffAccounts('injection SQL', 'desc');
+        self::assertSame(
+            array_column($parNom, 'nom'),
+            array_column($triInconnu, 'nom')
+        );
+    }
+
     public function testDeleteStaffAccountProtectsTheConnectedAndLastAdministrator(): void
     {
         $this->creerAdministrateur('Premier admin', 'premier-admin@test.local');

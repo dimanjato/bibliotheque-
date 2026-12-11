@@ -86,8 +86,16 @@ class Administration
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getLivresLesPlusEmpruntes(int $limite = 5): array
+    public function getLivresLesPlusEmpruntes(int $limite = 5, string $tri = '', string $ordre = ''): array
     {
+        $colonnesTriees = [
+            'livre' => 'l.titre',
+            'auteur' => "a.nom || ' ' || COALESCE(a.prenom, '')",
+            'emprunts' => 'nombre_emprunts',
+        ];
+        $colonneTri = $colonnesTriees[$tri] ?? 'nombre_emprunts';
+        $directionTri = strtolower($ordre) === 'asc' ? 'ASC' : 'DESC';
+
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT l.id, l.titre, a.nom AS auteur_nom, a.prenom AS auteur_prenom,
                     COUNT(em.id) AS nombre_emprunts
@@ -96,7 +104,7 @@ class Administration
              LEFT JOIN emprunt em ON em.id_livre = l.id AND em.statut <> 'annule'
              GROUP BY l.id, l.titre, a.nom, a.prenom
              HAVING COUNT(em.id) > 0
-             ORDER BY nombre_emprunts DESC, l.titre ASC
+             ORDER BY " . $colonneTri . " " . $directionTri . ", l.titre ASC
              LIMIT ?"
         );
         $requetePreparee->bindValue(1, max(1, $limite), PDO::PARAM_INT);
@@ -108,14 +116,24 @@ class Administration
     /**
      * @return array<int,array<string,mixed>>
      */
-    public function getStaffAccounts(): array
+    public function getStaffAccounts(string $tri = '', string $ordre = ''): array
     {
+        $colonnesTriees = [
+            'nom' => 'u.nom',
+            'email' => 'u.email',
+            'role' => 'r.nom',
+            'statut' => 'u.statut',
+            'inscription' => 'u.date_inscription',
+        ];
+        $colonneTri = $colonnesTriees[$tri] ?? 'u.nom';
+        $directionTri = strtolower($ordre) === 'desc' ? 'DESC' : 'ASC';
+
         $requetePreparee = $this->connexionBaseDonnees->prepare(
             "SELECT u.id, u.nom, u.email, u.statut, u.date_inscription, r.nom AS role_nom
              FROM utilisateur u
              INNER JOIN role r ON r.id = u.id_role
              WHERE r.nom IN ('Bibliothecaire', 'Administrateur')
-             ORDER BY r.nom ASC, u.nom ASC"
+             ORDER BY " . $colonneTri . " " . $directionTri . ", u.nom ASC"
         );
         $requetePreparee->execute();
 

@@ -58,7 +58,9 @@ class Livre
         ?int $idGenre = null,
         ?int $idAuteur = null,
         string $disponibilite = '',
-        string $etatExemplaire = ''
+        string $etatExemplaire = '',
+        string $tri = '',
+        string $ordre = ''
     ): array {
         $requeteSql = self::SELECT_LIVRE;
         $conditionsSql = [];
@@ -102,7 +104,18 @@ class Livre
             $requeteSql .= ' WHERE ' . implode(' AND ', $conditionsSql);
         }
 
-        $requeteSql .= ' ORDER BY l.titre ASC';
+        $colonnesTriees = [
+            'titre' => 'l.titre',
+            'auteur' => "a.nom || ' ' || COALESCE(a.prenom, '')",
+            'genre' => 'g.nom',
+            'rayon' => 'COALESCE(r.nom, l.rayon)',
+            'exemplaires' => 'nombre_exemplaires',
+            'disponibles' => 'nombre_exemplaires_disponibles',
+        ];
+        $colonneTri = $colonnesTriees[$tri] ?? 'l.titre';
+        $directionTri = strtolower($ordre) === 'desc' ? 'DESC' : 'ASC';
+
+        $requeteSql .= ' ORDER BY ' . $colonneTri . ' ' . $directionTri;
 
         $requetePreparee = $this->connexionBaseDonnees->prepare($requeteSql);
         $requetePreparee->execute($valeursParametres);

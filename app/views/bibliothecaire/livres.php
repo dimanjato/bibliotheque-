@@ -71,12 +71,28 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Livre</th>
-                        <th>Auteur</th>
-                        <th>Genre</th>
-                        <th>Rayon</th>
-                        <th>Exemplaires</th>
-                        <th>Disponibles</th>
+                        <?php
+                        $paramsTriCommuns = [
+                            'recherche' => $recherche,
+                            'idGenre' => $idGenre,
+                            'idAuteur' => $idAuteur,
+                            'disponibilite' => $disponibilite,
+                            'etat' => $etatExemplaire,
+                        ];
+                        $trierLivreUrl = function (string $colonne) use ($baseUrl, $paramsTriCommuns, $tri, $ordre): string {
+                            $nouvelOrdre = $tri === $colonne && $ordre !== 'desc' ? 'desc' : 'asc';
+                            $params = array_filter($paramsTriCommuns, static fn($valeur) => $valeur !== '' && $valeur !== null);
+                            $params['tri'] = $colonne;
+                            $params['ordre'] = $nouvelOrdre;
+                            return $baseUrl . 'bibliothecaire/livres?' . http_build_query($params);
+                        };
+                        ?>
+                        <th><a href="<?= escapeView($trierLivreUrl('titre')) ?>">Livre <?= $tri === 'titre' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierLivreUrl('auteur')) ?>">Auteur <?= $tri === 'auteur' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierLivreUrl('genre')) ?>">Genre <?= $tri === 'genre' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierLivreUrl('rayon')) ?>">Rayon <?= $tri === 'rayon' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierLivreUrl('exemplaires')) ?>">Exemplaires <?= $tri === 'exemplaires' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierLivreUrl('disponibles')) ?>">Disponibles <?= $tri === 'disponibles' ? ($ordre === 'desc' ? '↓' : '↑') : '' ?></a></th>
                         <th>Actions</th>
                     </tr>
                 </thead>

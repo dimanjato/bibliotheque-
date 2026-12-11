@@ -84,10 +84,15 @@ class AdminCompteController extends BaseController
      */
     private function renderComptes(array $erreurs = [], array $anciennesValeurs = []): void
     {
+        $tri = $this->getQueryValue('tri');
+        $ordre = $this->getQueryValue('ordre');
+
         $this->render('admin/comptes', [
             'titrePage' => 'Gestion des comptes staff',
             'navActive' => 'comptes',
-            'comptesStaff' => $this->getAdministrationModel()->getStaffAccounts(),
+            'comptesStaff' => $this->getAdministrationModel()->getStaffAccounts($tri, $ordre),
+            'tri' => $tri,
+            'ordre' => $ordre,
             'erreurs' => $erreurs,
             'anciennesValeurs' => $anciennesValeurs,
             'rolesStaff' => self::ROLES_STAFF,

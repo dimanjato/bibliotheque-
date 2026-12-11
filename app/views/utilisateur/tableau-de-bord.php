@@ -49,9 +49,20 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Livre</th>
-                        <th>Statut</th>
-                        <th>Retour prévu</th>
+                        <?php
+                        $trierEnCoursUrl = function (string $colonne) use ($baseUrl, $triEnCours, $ordreEnCours, $triHistorique, $ordreHistorique): string {
+                            $nouvelOrdre = $triEnCours === $colonne && $ordreEnCours !== 'desc' ? 'desc' : 'asc';
+                            $params = ['triEnCours' => $colonne, 'ordreEnCours' => $nouvelOrdre];
+                            if ($triHistorique !== '') {
+                                $params['triHistorique'] = $triHistorique;
+                                $params['ordreHistorique'] = $ordreHistorique;
+                            }
+                            return $baseUrl . 'utilisateur?' . http_build_query($params);
+                        };
+                        ?>
+                        <th><a href="<?= escapeView($trierEnCoursUrl('livre')) ?>">Livre <?= $triEnCours === 'livre' ? ($ordreEnCours === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierEnCoursUrl('statut')) ?>">Statut <?= $triEnCours === 'statut' ? ($ordreEnCours === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierEnCoursUrl('retour')) ?>">Retour prévu <?= $triEnCours === 'retour' ? ($ordreEnCours === 'desc' ? '↓' : '↑') : '' ?></a></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -86,10 +97,21 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Livre</th>
-                        <th>Statut</th>
-                        <th>Retour</th>
-                        <th>Pénalité</th>
+                        <?php
+                        $trierHistoriqueUrl = function (string $colonne) use ($baseUrl, $triHistorique, $ordreHistorique, $triEnCours, $ordreEnCours): string {
+                            $nouvelOrdre = $triHistorique === $colonne && $ordreHistorique !== 'desc' ? 'desc' : 'asc';
+                            $params = ['triHistorique' => $colonne, 'ordreHistorique' => $nouvelOrdre];
+                            if ($triEnCours !== '') {
+                                $params['triEnCours'] = $triEnCours;
+                                $params['ordreEnCours'] = $ordreEnCours;
+                            }
+                            return $baseUrl . 'utilisateur?' . http_build_query($params);
+                        };
+                        ?>
+                        <th><a href="<?= escapeView($trierHistoriqueUrl('livre')) ?>">Livre <?= $triHistorique === 'livre' ? ($ordreHistorique === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierHistoriqueUrl('statut')) ?>">Statut <?= $triHistorique === 'statut' ? ($ordreHistorique === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierHistoriqueUrl('retour_effectif')) ?>">Retour <?= $triHistorique === 'retour_effectif' ? ($ordreHistorique === 'desc' ? '↓' : '↑') : '' ?></a></th>
+                        <th><a href="<?= escapeView($trierHistoriqueUrl('penalite')) ?>">Pénalité <?= $triHistorique === 'penalite' ? ($ordreHistorique === 'desc' ? '↓' : '↑') : '' ?></a></th>
                     </tr>
                 </thead>
                 <tbody>
