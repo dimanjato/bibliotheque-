@@ -114,6 +114,15 @@ class EmpruntTest extends TestCase
         self::assertSame(1, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 2')->fetchColumn());
     }
 
+    public function testReturningTheOnlyBookClosesTheLoan(): void
+    {
+        $this->creerEmprunt('en_cours');
+
+        self::assertTrue($this->empruntModel->returnEmprunt(1, 1, 'bon_etat', 0.20));
+        self::assertSame('rendu', $this->getStatutEmprunt());
+        self::assertSame(1, (int) $this->connexion->query('SELECT disponible FROM exemplaire WHERE id = 1')->fetchColumn());
+    }
+
     public function testValidateEmpruntReportsWhenThePendingStateChangedBeforeUpdate(): void
     {
         $this->creerEmprunt('en_attente');

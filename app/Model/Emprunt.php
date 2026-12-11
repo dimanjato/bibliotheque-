@@ -421,7 +421,10 @@ class Emprunt
             );
             $requeteLivresRestants->execute([$idEmprunt]);
 
-            if ((int) $requeteLivresRestants->fetchColumn() === 0) {
+            $nombreLivresRestants = (int) $requeteLivresRestants->fetchColumn();
+            $statutEmpruntAttendu = 'en_cours';
+
+            if ($nombreLivresRestants === 0) {
                 $requeteEmprunt = $this->connexionBaseDonnees->prepare(
                     "UPDATE emprunt
                      SET statut = 'rendu', date_retour_effective = ?, date_rendu = ?,
@@ -429,6 +432,7 @@ class Emprunt
                      WHERE id = ? AND statut = 'en_cours'"
                 );
                 $requeteEmprunt->execute([$maintenant, $maintenant, $idEmprunt, $idEmprunt]);
+                $statutEmpruntAttendu = 'rendu';
             } else {
                 $requeteEmprunt = $this->connexionBaseDonnees->prepare(
                     'UPDATE emprunt
@@ -441,7 +445,7 @@ class Emprunt
                 'SELECT statut FROM emprunt WHERE id = ?'
             );
             $requeteStatutEmprunt->execute([$idEmprunt]);
-            if ($requeteStatutEmprunt->fetchColumn() !== 'en_cours') {
+            if ($requeteStatutEmprunt->fetchColumn() !== $statutEmpruntAttendu) {
                 $this->connexionBaseDonnees->rollBack();
                 return false;
             }
