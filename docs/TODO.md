@@ -27,7 +27,7 @@
 - [x] Tester les réponses avec curl ou Postman.
 
 ### Partie 3 — Codes HTTP et erreurs
-- [ ] Créer `api/Reponse.php`.
+- [x] Créer `api/Reponse.php`.
 - [ ] Implémenter les réponses JSON de succès et d'erreur.
 - [ ] Gérer les erreurs 404 pour les ressources inexistantes.
 - [ ] Gérer les routes API inexistantes avec une réponse JSON.

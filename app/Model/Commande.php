@@ -16,7 +16,7 @@ class Commande
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public static function trouver(int $id): ?array
+    public static function trouver($id): ?array
     {
         $pdo = Flight::db();
         $stmt = $pdo->prepare('SELECT * FROM commandes WHERE id = :id');
