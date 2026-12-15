@@ -147,6 +147,34 @@ try {
         echo "Emprunt de démonstration seedé.\n";
     }
 
+    // 4. TABLE COMMANDES
+    $countCmd = (int) $pdo->query('SELECT COUNT(*) FROM commandes')->fetchColumn();
+
+    if ($countCmd === 0) {
+        $commandes = [
+            ['client' => 'Rakoto Jean',  'montant' => 45000,  'statut' => 'en_attente', 'date_cmd' => '2026-12-10'],
+            ['client' => 'Rasoa Marie',  'montant' => 120000, 'statut' => 'validee',    'date_cmd' => '2026-12-11'],
+            ['client' => 'Randria Paul', 'montant' => 75500,  'statut' => 'livree',     'date_cmd' => '2026-12-12'],
+            ['client' => 'Rabe Nirina',  'montant' => 30000,  'statut' => 'annulee',    'date_cmd' => '2026-12-13'],
+            ['client' => 'Andria Lova',  'montant' => 250000, 'statut' => 'en_attente', 'date_cmd' => '2026-12-15'],
+        ];
+
+        $stmtCmd = $pdo->prepare(
+            'INSERT INTO commandes (client, montant, statut, date_cmd)
+             VALUES (:client, :montant, :statut, :date_cmd)'
+        );
+
+        foreach ($commandes as $cmd) {
+            $stmtCmd->execute([
+                ':client'   => $cmd['client'],
+                ':montant'  => $cmd['montant'],
+                ':statut'   => $cmd['statut'],
+                ':date_cmd' => $cmd['date_cmd'],
+            ]);
+            echo "Commande seedée : {$cmd['client']} ({$cmd['montant']} Ar - {$cmd['statut']})\n";
+        }
+    }
+
     $pdo->commit();
     echo "Seed terminé avec succès (mot de passe commun : password123).\n";
 } catch (Throwable $e) {
