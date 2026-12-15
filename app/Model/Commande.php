@@ -1,4 +1,12 @@
 <?php
+
+declare(strict_types=1);
+
+namespace App\Model;
+
+use Flight;
+use PDO;
+
 class Commande
 {
     public static function lister(): array

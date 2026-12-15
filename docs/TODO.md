@@ -16,15 +16,15 @@
 - [x] Implémenter `modifier($id, $data)` : modifier une commande.
 - [x] Implémenter `supprimer($id)` : supprimer une commande.
 - [ ] Modifier les routes web pour utiliser le modèle.
-- [ ] Vérifier qu'aucune requête SQL ne reste dans les routes ou les vues.
+- [x] Vérifier qu'aucune requête SQL ne reste dans les routes ou les vues.
 
 ### Partie 2 — API v1 : lecture
-- [ ] Créer `api/routes.php`.
-- [ ] Ajouter les routes `/api/v1/commandes`.
-- [ ] Créer `api/v1/CommandeControllerV1.php`.
-- [ ] Implémenter `lister()` : retourner la liste en JSON.
-- [ ] Implémenter `lire($id)` : retourner une commande en JSON.
-- [ ] Tester les réponses avec curl ou Postman.
+- [x] Créer `api/routes.php`.
+- [x] Ajouter les routes `/api/v1/commandes`.
+- [x] Créer `api/v1/CommandeControllerV1.php`.
+- [x] Implémenter `lister()` : retourner la liste en JSON.
+- [x] Implémenter `lire($id)` : retourner une commande en JSON.
+- [x] Tester les réponses avec curl ou Postman.
 
 ### Partie 3 — Codes HTTP et erreurs
 - [ ] Créer `api/Reponse.php`.

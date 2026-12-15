@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Controller\api\v1;
 
-use Commande;
+use App\Controller\BaseController;
+use App\Model\Commande;
 use Flight;
 
 class CommandeControllerV1 extends BaseController
