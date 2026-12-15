@@ -3,18 +3,18 @@
 ## Binôme 1 — Modèle partagé et API REST v1
 
 ### Partie 0 — Préparation
-- [ ] Créer la branche Git `etape-1-webservice`.
-- [ ] Créer le tag `v0`.
-- [ ] Vérifier le démarrage de l'application.
-- [ ] Tester les routes existantes avec curl ou Postman.
+- [x] Créer la branche Git `etape-1-webservice`.
+- [x] Créer le tag `v0`.
+- [x] Vérifier le démarrage de l'application.
+- [x] Tester les routes existantes avec curl ou Postman.
 
 ### Partie 1 — Isoler le modèle
-- [ ] Créer `models/CommandeModel.php`.
-- [ ] Implémenter `lister()` : récupérer toutes les commandes.
-- [ ] Implémenter `trouver($id)` : récupérer une commande par ID.
-- [ ] Implémenter `creer($data)` : ajouter une commande.
-- [ ] Implémenter `modifier($id, $data)` : modifier une commande.
-- [ ] Implémenter `supprimer($id)` : supprimer une commande.
+- [x] Créer `models/CommandeModel.php`.
+- [x] Implémenter `lister()` : récupérer toutes les commandes.
+- [x] Implémenter `trouver($id)` : récupérer une commande par ID.
+- [x] Implémenter `creer($data)` : ajouter une commande.
+- [x] Implémenter `modifier($id, $data)` : modifier une commande.
+- [x] Implémenter `supprimer($id)` : supprimer une commande.
 - [ ] Modifier les routes web pour utiliser le modèle.
 - [ ] Vérifier qu'aucune requête SQL ne reste dans les routes ou les vues.
 
