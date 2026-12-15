@@ -57,9 +57,9 @@
 ## Binôme 2 — API REST v2, versionnement et documentation
 
 ### Partie 6 — Comprendre le versionnement
-- [ ] Étudier les changements compatibles et cassants.
-- [ ] Classer les six changements proposés.
-- [ ] Justifier chaque réponse dans `Suivi-TP-Webservice.md`.
+- [x] Étudier les changements compatibles et cassants.
+- [x] Classer les six changements proposés.
+- [x] Justifier chaque réponse dans `Suivi-TP-Webservice.md`.
 - [ ] Comprendre les stratégies de versionnement.
 
 ### Partie 7 — Créer l'API v2
