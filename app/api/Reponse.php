@@ -13,4 +13,9 @@ class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
+
+    public static function vide(int $code): void
+    {
+        Flight::response()->status($code);
+    }
 }

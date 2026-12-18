@@ -36,8 +36,6 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-require __DIR__ . '/../api/routes.php';
-
 $filtreUtilisateur = new RoleFilter($app, ['Utilisateur']);
 $filtreBibliothecaire = new RoleFilter($app, ['Bibliothecaire']);
 $filtreGestionCatalogue = new RoleFilter($app, ['Bibliothecaire', 'Administrateur']);

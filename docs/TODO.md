@@ -28,17 +28,17 @@
 
 ### Partie 3 — Codes HTTP et erreurs
 - [x] Créer `api/Reponse.php`.
-- [ ] Implémenter les réponses JSON de succès et d'erreur.
-- [ ] Gérer les erreurs 404 pour les ressources inexistantes.
-- [ ] Gérer les routes API inexistantes avec une réponse JSON.
-- [ ] Vérifier les codes HTTP.
+- [x] Implémenter les réponses JSON de succès et d'erreur.
+- [x] Gérer les erreurs 404 pour les ressources inexistantes.
+- [x] Gérer les routes API inexistantes avec une réponse JSON.
+- [x] Vérifier les codes HTTP.
 
 ### Partie 4 — Opérations CRUD
-- [ ] Implémenter POST : créer une commande (201).
-- [ ] Implémenter PUT : modifier une commande (200).
-- [ ] Implémenter DELETE : supprimer une commande (204).
-- [ ] Vérifier le corps JSON des requêtes.
-- [ ] Vérifier l'existence des commandes avant modification ou suppression.
+- [x] Implémenter POST : créer une commande (201).
+- [x] Implémenter PUT : modifier une commande (200).
+- [x] Implémenter DELETE : supprimer une commande (204).
+- [x] Vérifier le corps JSON des requêtes.
+- [x] Vérifier l'existence des commandes avant modification ou suppression.
 - [ ] Tester les trois opérations avec Postman ou curl.
 - [ ] Vérifier que les changements apparaissent également sur les pages web.
 

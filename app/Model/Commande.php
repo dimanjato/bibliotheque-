@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Model;
 
-use Flight;
 use PDO;
+use Flight;
 
 class Commande
 {
